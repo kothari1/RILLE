@@ -1,0 +1,63 @@
+{
+  "schema": "lodestar.portable-rovers/1.0",
+  "provenance": "Project-authored independent rover configuration example, under the repository MIT license.",
+  "profiles": {
+    "byor-survey-proxy": {
+      "body_mass_kg": 19,
+      "wheel_mass_kg": 1.65,
+      "chassis_half_size_m": [
+        0.335,
+        0.18,
+        0.07
+      ],
+      "chassis_center_up_m": 0.12,
+      "wheel_radius_m": 0.14,
+      "wheel_width_m": 0.09,
+      "track_half_m": 0.275,
+      "axles_body_x_m": [
+        -0.25,
+        0.265
+      ],
+      "drive_torque_nm": 2.25,
+      "drive_target_m_s": 0.22,
+      "controller": {
+        "heading_gain_s_inv": 2.8,
+        "cross_track_lookahead_m": 0.53,
+        "max_turn_fraction": 0.35
+      },
+      "sensor_mounts": [
+        {
+          "name": "forward_camera",
+          "kind": "camera",
+          "translation_body_m": [
+            0.24,
+            0.025,
+            0.36
+          ],
+          "quaternion_body_from_mount_wxyz": [
+            0.7071067811865476,
+            0,
+            -0.7071067811865475,
+            0
+          ],
+          "vertical_fov_deg": 52
+        },
+        {
+          "name": "body_imu",
+          "kind": "imu",
+          "translation_body_m": [
+            -0.065,
+            -0.018,
+            0.17
+          ],
+          "quaternion_body_from_mount_wxyz": [
+            0.9807852804032304,
+            0,
+            0,
+            0.19509032201612825
+          ]
+        }
+      ]
+    }
+  }
+}

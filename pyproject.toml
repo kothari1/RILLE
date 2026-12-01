@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rille"
+version = "0.1.0rc1"
+description = "Reproducible lunar rover simulation, terrain, lighting and sensor benchmarks"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Leonidas Askianakis"}]
+keywords = ["lunar rover", "robotics", "simulation", "mujoco", "cuda", "terrain", "sensor replay"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[project.optional-dependencies]
+drive = ["mujoco==3.3.7", "numpy==2.2.6"]
+warp = ["warp-lang==1.8.1", "numpy==2.2.6"]
+usd = ["usd-core==24.11", "numpy==2.2.6"]
+
+[project.scripts]
+rille = "rille.companion:main"
+rille-render = "rille.render:main"
+rille-scene = "rille.scene_cli:main"
+
+[project.urls]
+Repository = "https://github.com/leoask2002/RILLE"
+Issues = "https://github.com/leoask2002/RILLE/issues"
+Documentation = "https://github.com/leoask2002/RILLE/blob/main/docs/setup.md"
+Changelog = "https://github.com/leoask2002/RILLE/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rille = ["data/*.json", "data/LICENSE.txt"]

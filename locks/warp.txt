@@ -1,0 +1,10 @@
+# PyPI wheels for the standalone authored scene renderer.
+# Windows x86-64 CPython 3.12 and Linux x86-64 CPython 3.11 or 3.12.
+--only-binary :all:
+numpy==2.2.6 \
+    --hash=sha256:c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2 \
+    --hash=sha256:ba10f8411898fc418a521833e014a77d3ca01c15b0c6cdcce6a0d2897e6dbbdf \
+    --hash=sha256:fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249
+warp-lang==1.8.1 \
+    --hash=sha256:aa76d29faa384839844efc46c2b1085ed04214c4694ee899a4cdb7db2ab4f15b \
+    --hash=sha256:cfc59e1070ad71531b5d83186de48162507277af344a102fa33d5df9cdb942f7

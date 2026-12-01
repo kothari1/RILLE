@@ -1,0 +1,8 @@
+# Optional standalone OpenUSD verification for the portable scene (Python 3.12 x86_64).
+# In Isaac use its bundled pxr module instead. Do not install usd-core into Isaac.
+usd-core==24.11 \
+    --hash=sha256:66dc6bd5222c5554ad4873ba9b8bf051b8614c7cf1220559c83c2cef204b93ab \
+    --hash=sha256:77fcfe55b9369a38e186aa8ae697d315b5c12938a10f3877fba29aff36c88dc6
+numpy==2.2.6 \
+    --hash=sha256:c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2 \
+    --hash=sha256:fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249

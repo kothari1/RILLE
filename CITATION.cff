@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use RILLE in your research, please cite this software and record the version or commit you ran."
+type: software
+title: "RILLE: Reproducible Illumination and Locomotion in Lunar Environments"
+authors:
+  - family-names: Askianakis
+    given-names: Leonidas
+repository-code: "https://github.com/leoask2002/RILLE"
+license: MIT
+version: "0.1.0rc1"
+abstract: "An authored lunar rover scene, deterministic replay, optional CUDA lighting, and rigid-contact rover and sensor adapters."
+keywords:
+  - lunar robotics
+  - rover simulation
+  - terrain
+  - software reproducibility
+  - CUDA

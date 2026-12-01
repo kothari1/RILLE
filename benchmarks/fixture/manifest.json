@@ -1,0 +1,99 @@
+{
+  "assets": {
+    "LICENSE.txt": {
+      "bytes": 1076,
+      "sha256": "bcbda1a0228aa46412317ec91b22617155e305ee355f256097ef692a5b339654"
+    },
+    "east.obj": {
+      "bytes": 125936,
+      "sha256": "c3c630e912eece2113c1622e4d46aa378973e61e63d6d4e65e077c15c1b5b652"
+    },
+    "fixed-sun.ppm": {
+      "bytes": 14272,
+      "sha256": "03b74914124fb4df7fd12e0dc835618f164ee4fbc9054342e840c508821eebfd"
+    },
+    "receipt.json": {
+      "bytes": 530,
+      "sha256": "39ac63d62bc22222a0cef592686e55c5480bc66939e118ba574bee538acbf08f"
+    },
+    "rover-profiles.json": {
+      "bytes": 964,
+      "sha256": "8c251d3ecbb1de3051e515f9e26f60f4c5a2caee604220271f1b369eebe22866"
+    },
+    "west.obj": {
+      "bytes": 125847,
+      "sha256": "0b5594dc962147f1587e2702b983e1f2d1f5b0d142917eedd74e88d10f6ab199"
+    }
+  },
+  "frame": {
+    "axes": [
+      "east",
+      "north",
+      "up"
+    ],
+    "id": "AUTHORED_DEMO_ENU",
+    "units": "m"
+  },
+  "geometry_scope": "Synthetic depression, regolith relief and 24 embedded relief clasts",
+  "route": {
+    "end_east_m": 3.9,
+    "max_cross_track_m": 0.25,
+    "start_en_m": [
+      0.75,
+      0.5
+    ]
+  },
+  "rover_profiles": "rover-profiles.json",
+  "scene_id": "atlas039-authored-companion-two-tiles",
+  "schema": "lodestar.portable-terrain/1.0",
+  "source": {
+    "generator": "docs/manuscript/atlas039/companion.py",
+    "generator_sha256": "3d63d3d6fa619b34ab4c294cc6a1becaa3a0ddc0574f06dd0bbfcd388a616429",
+    "license_asset": "LICENSE.txt",
+    "license_spdx": "MIT",
+    "provenance": "project_authored_synthetic",
+    "seed": 2404,
+    "third_party_source_assets": []
+  },
+  "tiles": [
+    {
+      "grid": {
+        "lower_left_en_m": [
+          0.0,
+          0.0
+        ],
+        "post_cols": 49,
+        "post_rows": 49,
+        "spacing_m": 0.05
+      },
+      "id": "west",
+      "triangle_collision_mesh": "west.obj",
+      "visual_mesh": "west.obj"
+    },
+    {
+      "grid": {
+        "lower_left_en_m": [
+          2.4000000000000004,
+          0.0
+        ],
+        "post_cols": 49,
+        "post_rows": 49,
+        "spacing_m": 0.05
+      },
+      "id": "east",
+      "triangle_collision_mesh": "east.obj",
+      "visual_mesh": "east.obj"
+    }
+  ],
+  "visual_illustration": {
+    "model": "authored orthographic height-field illustration",
+    "path": "fixed-sun.ppm",
+    "solar_azimuth_deg_from_north": 90.0,
+    "solar_center_elevation_deg": 20.0,
+    "solar_ray_elevation_offsets_deg": [
+      -0.264,
+      0.0,
+      0.264
+    ]
+  }
+}

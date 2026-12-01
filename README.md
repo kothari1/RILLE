@@ -6,6 +6,8 @@ RILLE is a lunar rover simulation toolkit for generating terrain and camera data
 
 ![Three outputs from the authored seam view showing direct light, solar visibility, and valid terrain hits.](docs/media/authored-scene.png)
 
+[Rover replay gallery](docs/gallery.md) shows the stock four- and six-wheel rovers and an editable guest rover crossing the same authored tile edge.
+
 ## Get the first observation
 
 Use Python 3.11–3.13. Run from a clone, preferably in a virtual environment.

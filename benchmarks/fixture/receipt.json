@@ -1,0 +1,14 @@
+{
+  "scope": "Authored synthetic two-tile scene. OBJ meshes are shared render and contact inputs.",
+  "seed": 2404,
+  "sample_spacing_m": 0.05,
+  "shared_edge_posts": 49,
+  "max_shared_edge_error_m": 0,
+  "triangles_per_tile": 4608,
+  "rock_forms": 24,
+  "mesh_sha256": {
+    "west": "0b5594dc962147f1587e2702b983e1f2d1f5b0d142917eedd74e88d10f6ab199",
+    "east": "c3c630e912eece2113c1622e4d46aa378973e61e63d6d4e65e077c15c1b5b652"
+  },
+  "illustration_sha256": "03b74914124fb4df7fd12e0dc835618f164ee4fbc9054342e840c508821eebfd"
+}

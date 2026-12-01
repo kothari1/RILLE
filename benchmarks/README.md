@@ -8,6 +8,8 @@ The workstation used an Intel Core Ultra 9 285HX with 24 logical CPUs, 63.42 GiB
 
 The released [authored companion](../docs/benchmarks.md) supports the CPU rover and Warp lighting quickstarts. The benchmark projection below consumes archived scaling measurements. For a new performance claim, compare against the same state delivery and qualification boundary.
 
+[Run the pinned CPU and GPU physics benchmark](REPRODUCE.md) with the same sealed fixture, route and control boundary.
+
 ## Projections
 
 `python benchmarks/project.py --samples 100000000 --collection-share 0.75`

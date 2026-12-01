@@ -35,7 +35,7 @@ See [setup and backend verification](docs/setup.md), [terrain and rover profiles
 
 ## Explore the benchmark evidence
 
-The [portable scaling reference](benchmarks/README.md) includes matched host-delivered CPU/CUDA results, a throughput and latency figure, and a stock-Python calculator for collection-time estimates. The [terrain evidence](docs/terrain.md) and [research workloads](docs/experiments.md) describe the atlas and validation scope. To run the released example yourself, use the [authored benchmark commands](docs/benchmarks.md).
+The [portable scaling reference](benchmarks/README.md) includes matched host-delivered CPU/CUDA results, a throughput and latency figure, and a stock-Python calculator for collection-time estimates. The [terrain evidence](docs/terrain.md) and [research workloads](docs/experiments.md) describe the atlas and validation scope. Run the [pinned CPU/CUDA physics benchmark](benchmarks/REPRODUCE.md) or the smaller [standalone scene and lighting checks](docs/benchmarks.md).
 
 ## Use RILLE in research
 

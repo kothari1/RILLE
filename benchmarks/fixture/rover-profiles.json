@@ -1,0 +1,45 @@
+{
+  "schema": "lodestar.portable-rovers/1.0",
+  "provenance": "Project-authored rigid-contact demonstration proxies",
+  "profiles": {
+    "compact-four": {
+      "body_mass_kg": 32,
+      "wheel_mass_kg": 2,
+      "chassis_half_size_m": [
+        0.4,
+        0.2,
+        0.09
+      ],
+      "chassis_center_up_m": 0.1,
+      "wheel_radius_m": 0.17,
+      "wheel_width_m": 0.105,
+      "track_half_m": 0.265,
+      "axles_body_x_m": [
+        -0.3,
+        0.3
+      ],
+      "drive_torque_nm": 2.8,
+      "drive_target_m_s": 0.24
+    },
+    "survey-six": {
+      "body_mass_kg": 24,
+      "wheel_mass_kg": 1.4,
+      "chassis_half_size_m": [
+        0.36,
+        0.15,
+        0.08
+      ],
+      "chassis_center_up_m": 0.09,
+      "wheel_radius_m": 0.11,
+      "wheel_width_m": 0.09,
+      "track_half_m": 0.225,
+      "axles_body_x_m": [
+        -0.27,
+        0,
+        0.27
+      ],
+      "drive_torque_nm": 1.6,
+      "drive_target_m_s": 0.21
+    }
+  }
+}

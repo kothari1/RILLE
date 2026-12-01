@@ -2,6 +2,23 @@
 
 The [sealed fixture](fixture/manifest.json) contains the authored two-tile terrain and compact four-wheel rover. Each independent world advances 20 physics ticks at 400 Hz per 20 Hz control interval. Compare the same packed float32 position and velocity delivery boundary. The CPU engine integrates its state in float64 and CUDA integrates in float32. Each published qualified point also passed the full settle–seam–brake route, replay and independent reset checks.
 
+## Linux CPU smoke
+
+On x86-64 Linux with CPython 3.12, use the same authored fixture and solver package versions with the Linux wheel hashes. These small CPU runs establish that the code and sensor path work on your host.
+
+```bash
+python3.12 scripts/bootstrap.py scaling
+.venv-scaling/bin/python -m rille.scaling.rss_cpu_scaling \
+  --scene benchmarks/fixture --output out/linux-cpu-smoke \
+  --counts 1 4 8 --threaded-only --workers 4 --windows 12 --repeats 2
+.venv-scaling/bin/python -m rille.scaling.rss_sensor_rollout \
+  --backend cpu --scene benchmarks/fixture --output out/linux-stereo-smoke \
+  --counts 1 --workers 1 --render-workers 1 --windows 4 --repeats 1 \
+  --kernel-cache out/linux-warp-cache --screen-only
+```
+
+The sustained CUDA study below uses the Windows process and resource monitor. Replicate the published timings under that measured configuration. The Linux [render profile](../docs/setup.md#confirm-cpu-or-cuda-execution) provides an independent CUDA lighting workflow.
+
 ## Windows x86-64 setup
 
 Use PowerShell in a fresh repository clone with Python 3.12. Use a separate scaling environment from the MuJoCo 3.3.7 demo and Warp 1.8.1 renderer. Managed Windows installations must permit the hash-pinned Warp DLLs through their approved application-control policy. The CPU-only route can also run without initializing Warp.

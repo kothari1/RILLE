@@ -35,6 +35,8 @@ rille-scene = "rille.scene_cli:main"
 [project.urls]
 Repository = "https://github.com/leoask2002/RILLE"
 Issues = "https://github.com/leoask2002/RILLE/issues"
+Documentation = "https://github.com/leoask2002/RILLE/blob/main/docs/setup.md"
+Changelog = "https://github.com/leoask2002/RILLE/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

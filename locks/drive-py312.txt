@@ -1,7 +1,7 @@
-# Optional CE4 CPU physics runtime for CPython 3.12 on Windows/Linux x86_64.
+# Optional RILLE CPU physics runtime for CPython 3.12 on Windows/Linux x86_64.
 # Wheel hashes from the release JSON at https://pypi.org/pypi/<package>/<version>/json.
 # Install in an isolated environment with:
-#   python -m pip install --only-binary=:all: --require-hashes -r locks/ce4-cpu-mujoco-py312.lock
+#   python -m pip install --only-binary=:all: --require-hashes -r locks/drive-py312.txt
 absl-py==2.3.1 --hash=sha256:eeecf07f0c2a93ace0772c92e596ace6d3d3996c042b2128459aaae2a76de11d
 etils[epath]==1.13.0 --hash=sha256:d9cd4f40fbe77ad6613b7348a18132cc511237b6c076dbb89105c0b520a4c6bb
 fsspec==2025.5.1 --hash=sha256:24d3a2e663d5fc735ab256263c4075f374a174c3410c0b25e5bd1970bceaa462

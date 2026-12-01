@@ -1,10 +1,10 @@
-# Rover replay gallery
+# Rover replay and sensor gallery
 
-[![Authored rover tracks and forward progress through the shared tile edge](../media/authored-rover-replay.png)](../media/authored-rover-replay.mp4)
+[![Inline preview of three independently recorded rover paths and their forward progress](../media/authored-rover-replay-preview.gif)](../media/authored-rover-replay.mp4)
 
-[Watch the 10.8-second MP4](../media/authored-rover-replay.mp4) · [Throughput and latency charts](../benchmarks/README.md) · [Direct light and depth outputs](terrain-and-rovers.md)
+[Full MP4](../media/authored-rover-replay.mp4) · [High-resolution poster](../media/authored-rover-replay.png) · [Scaling plots](../benchmarks/README.md)
 
-Three separately driven MuJoCo CPU rovers cross the same authored tile edge and brake. The moving markers follow the saved simulation clock. The 10.8-second clip plays the sampled progress through 22.1 seconds of simulation. The shaded background is the bundled authored heightfield preview.
+Three separate MuJoCo CPU drives cross the same authored tile edge and brake. The animation uses the recorded positions and simulation clock. The 10.8-second MP4 plays the sampled forward progress through 22.1 seconds of simulation. The shaded background is the authored heightfield preview.
 
 | Profile | Terminal east (m) | Terminal speed (mm/s) | Full drive duration (sim s) |
 | --- | ---: | ---: | ---: |
@@ -12,11 +12,17 @@ Three separately driven MuJoCo CPU rovers cross the same authored tile edge and 
 | Survey six-wheel | 3.90028 | 1.40 | 23.66 |
 | Editable guest rover | 3.90010 | 18.58 | 18.42 |
 
-All three passed the drive receipt's seam, clearance and braking criteria. The guest receipt also includes the bound camera pose and IMU readback. Follow the [setup](setup.md) to collect a new run with an edited rover, or the [pinned benchmark](../benchmarks/REPRODUCE.md) to measure independent rollout scaling.
+All three passed the seam, clearance and braking criteria. The guest drive also checked the bound camera pose and IMU readback. Start with the [rover migration guide](terrain-and-rovers.md#bring-your-rover) to extend the same fixture with your own rover.
+
+## Camera evidence
+
+![Direct-light render and the matching solar-visibility and valid-hit masks](media/authored-scene.png)
+
+The matching masks separate dark terrain from sky and record the fraction of visible solar rays. [Render a new camera or Sun](terrain-and-rovers.md#camera-and-sun) and save the case file alongside the outputs.
 
 ## Rebuild the gallery
 
-Activate a Python 3.12 environment and use the hashed CPU drive lock in the [setup guide](setup.md). Run from the checkout with a fresh output directory.
+Activate a Python 3.12 environment with the hashed CPU drive lock from the [setup guide](setup.md). Run from the checkout with a fresh output directory.
 
 ```bash
 rille-scene export out/gallery/scene
@@ -30,4 +36,12 @@ python -m pip install matplotlib==3.10.7 numpy==2.2.6 Pillow==13.0.0 imageio-ffm
 python examples/render_rover_gallery.py out/gallery out/gallery/media
 ```
 
-The rendering step consumes the three accepted drive receipts and the authored preview in `scene/fixed-sun.ppm`. It produces a PNG poster and an H.264 MP4. Keep a copy of each drive receipt alongside media from a modified scene.
+The render produces a PNG poster and an H.264 MP4 from the three drive receipts and `scene/fixed-sun.ppm`. To reproduce the inline preview with the installed FFmpeg executable, apply this filter to the MP4.
+
+```bash
+ffmpeg -i out/gallery/media/authored-rover-replay.mp4 \
+  -vf 'fps=6,scale=640:-1:flags=lanczos,split[x][y];[x]palettegen=stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=4' \
+  -loop 0 out/gallery/media/authored-rover-replay-preview.gif
+```
+
+`python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"` prints the FFmpeg executable path if it is absent from PATH. Keep the receipts with visualizations from modified scenes. The gallery uses the project-authored terrain and retains its [MIT license](../LICENSE).

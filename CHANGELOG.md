@@ -7,3 +7,7 @@
 - Added MuJoCo CPU seam drives for four-wheel, six-wheel and user-defined rover profiles.
 - Added OpenUSD terrain and static collision export, citation metadata, and continuous integration.
 - Added the sealed portable CPU/CUDA benchmark, pinned contact patch, route qualification and independent episode audit.
+- Added the cross-platform pip or uv bootstrap and a separate Linux scaling lock.
+- Added five importable Python entry points for observation generation, replay, rover profiles, scene export and a first drive.
+- Added Windows and Linux CI for stock and edited guest rover workflows and portable CPU physics and stereo smoke.
+- Added an authored replay gallery and migration walkthrough.

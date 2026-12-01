@@ -1,47 +1,63 @@
 # Setup and backend verification
 
-The core renderer and fixture replay require only Python 3.11–3.13. The optional lockfiles use platform-specific binary wheels. GPU drivers and Isaac Sim are managed separately.
+Start with [the public project](https://github.com/leoask2002/RILLE). RILLE runs from a clone or an installed wheel. The base package needs Python 3.11–3.13 and uses the standard library. The locked simulation extras target Windows and Linux on x86-64 with CPython 3.12. Create a separate environment per workload.
 
-## Local environment
+## Install from a clean clone
 
-Choose Python 3.12 for the optional lockfiles, then create and activate a virtual environment. On Linux and macOS use `source .venv/bin/activate`. In PowerShell use `.\.venv\Scripts\Activate.ps1`.
+Ubuntu 24.04 and other Linux distributions with Python 3.12:
 
 ```bash
-python -m venv .venv
+git clone https://github.com/leoask2002/RILLE.git
+cd RILLE
+python3.12 scripts/bootstrap.py core
+.venv-core/bin/python -m rille --example --output out/demo
+.venv-core/bin/python -m rille --replay out/demo/fixture.json --output out/replay
 ```
 
-After activation, execute the commands for the workload you need.
+Windows PowerShell with Python 3.12:
 
-```bash
-python -m pip install .
-rille --example --output out/demo
-rille --replay out/demo/fixture.json --output out/replay
+```powershell
+git clone https://github.com/leoask2002/RILLE.git
+Set-Location RILLE
+py -3.12 scripts/bootstrap.py core
+.\.venv-core\Scripts\python.exe -m rille --example --output out/demo
+.\.venv-core\Scripts\python.exe -m rille --replay out/demo/fixture.json --output out/replay
 ```
 
-Use fresh output paths. For a standalone offline core from the source checkout and a stock interpreter, use `python -I -S src/rille/companion.py` with the same options.
+The bootstrap uses [uv](https://docs.astral.sh/uv/getting-started/installation/) when available and pip otherwise. Choose `--installer pip` or `--installer uv` to select it explicitly. If you already use uv, `uv run --no-project --python 3.12 python scripts/bootstrap.py drive --installer uv` selects Python and installs the drive workload. The script creates `.venv-<profile>`, verifies the selected dependency lock and runs `pip check`. Pass `--venv path` to choose a new location. Output commands throughout the repository use fresh output directories.
 
-## Optional workloads
+For a direct standard-library run from a clone, `python -I -S src/rille/companion.py --example --output out/standalone` writes the same authored products without package installation. A pip install from a reviewed GitHub revision also works for the base package. See the [repository releases](https://github.com/leoask2002/RILLE/releases) or pin a full commit when using the package in a paper.
 
-The lock headers list each supported platform. Use separate environments for drivers with conflicting dependencies. From the checkout, install the lock and RILLE into the same environment.
+## Choose a workload
+
+| Profile | Pinned runtime | Use it for |
+| --- | --- | --- |
+| `core` | Standard library | Sealed terrain, first observations, direct-light reference, sky and replay |
+| `drive` | MuJoCo 3.3.7 and NumPy 2.2.6 | CPU dynamics and a first pass with a custom rover |
+| `render` | Warp 1.8.1 and NumPy 2.2.6 | CPU/CUDA direct-light rendering and parity probes |
+| `usd` | OpenUSD 24.11 and NumPy 2.2.6 | Visual and static collision inspection in USD |
+| `scaling` | MuJoCo Core 4.0.1, MJWarp 4.0.1, Warp 1.15.0 and NumPy 2.2.6 | Portable CPU route and CPU stereo smoke on Windows/Linux. Guarded CUDA study commands reproduce the Windows configuration. |
+
+Drive and scaling use different MuJoCo packages. Keep them in separate environments. The [lock directory](../locks/) records the exact supported wheels. The [benchmark setup](../benchmarks/REPRODUCE.md) includes the solver patch, guard configuration, version checks and exact study commands. The [Python API guide](python-api.md) is the starting point for integration into your own scripts.
+
+After installing `drive`, activate its environment using `source .venv-drive/bin/activate` on Linux or `.\.venv-drive\Scripts\Activate.ps1` in PowerShell, or invoke its executable by full path.
 
 ```bash
-python -m pip install --only-binary=:all: --require-hashes -r locks/drive-py312.txt
-python -m pip install --no-deps .
-python -m pip check
 rille-scene export out/scene
 rille-scene run out/scene --rover compact-four --output out/drive.json
 ```
 
-For the Warp renderer:
+For a new rover and camera/IMU rig, see the [profile and migration guide](terrain-and-rovers.md). For OpenUSD, use `rille-scene usd out/scene --output out/usd/scene.usda --receipt out/usd/readback.json` in the USD environment. The inspection camera is `/World/InspectionCamera`.
+
+## Confirm CPU or CUDA execution
+
+Activate the `render` environment to check the direct-light backend.
 
 ```bash
-python -m pip install --only-binary=:all: --require-hashes -r locks/warp.txt
-python -m pip install --no-deps .
-python -m pip check
 rille-render --backend cpu --repeat 3 --verify-reference --output out/warp-cpu
 rille-render --backend compare --scale 2 --repeat 7 --verify-reference --output out/warp-match
 ```
 
-`--backend cuda` requires a CUDA device. `compare` times Warp CPU and CUDA with the same camera cases and channels. Check the receipt for each actual device name and the parity gates. NVIDIA's `nvidia-smi` confirms device-wide activity and memory. It does not identify which part of a mixed workload used the GPU. `rille-scene run` uses MuJoCo CPU and does not use Warp.
+`compare` uses the same camera settings and output channels on both backends. Read the receipt for the selected device, validity, RGB, depth and solar visibility. `--backend cuda` requires an NVIDIA CUDA device with a supported driver and fails if CUDA is unavailable. `nvidia-smi` reports device-level activity. The renderer receipt identifies the backend actually selected. The MuJoCo drive CLI uses CPU physics.
 
-For OpenUSD, install `locks/usd-py312.txt` with the same hash-pinned command and use `rille-scene usd out/scene --output out/usd/scene.usda --receipt out/usd/readback.json`. Open the USD with a compatible viewer and select `/World/InspectionCamera`. The exported static collision schema can be inspected separately from its preview material.
+The bootstrap manages Python packages inside its new environment. Install NVIDIA drivers and any OpenGL system libraries through your platform's normal setup. Managed Windows installations may need approval for the pinned Warp DLLs. CPU scene generation, replay and the basic drive remain useful on machines without CUDA.

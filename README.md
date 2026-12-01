@@ -33,6 +33,10 @@ For a checkout with stock Python and no installation, run `python -I -S src/rill
 
 See [setup and backend verification](docs/setup.md), [terrain and rover profiles](docs/terrain-and-rovers.md), and [benchmarking](docs/benchmarks.md). The examples use an original synthetic scene. Its rigid-contact drive exercises the simulator and uses simulated local pose for control. The portable renderer models direct solar light. Its depth is a geometric render channel.
 
+## Explore the benchmark evidence
+
+The [portable scaling reference](benchmarks/README.md) includes matched host-delivered CPU/CUDA results, a throughput and latency figure, and a stock-Python calculator for collection-time estimates. The [terrain evidence](docs/terrain.md) and [research workloads](docs/experiments.md) describe the atlas and validation scope. To run the released example yourself, use the [authored benchmark commands](docs/benchmarks.md).
+
 ## Use RILLE in research
 
 Cite the software using [CITATION.cff](CITATION.cff) and include the RILLE commit, dependency lock, fixture manifest, and backend receipt in your results. The included code and generated example use the [MIT license](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for reproducible issue reports and changes.

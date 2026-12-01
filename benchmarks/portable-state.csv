@@ -1,0 +1,11 @@
+backend,worlds,host_transitions_per_s,host_p95_ms,status,notes
+CPU,256,27534,12.26,pass,matched
+CUDA,256,7049,40.68,pass,matched
+CPU,1024,28443,43.37,pass,matched
+CUDA,1024,32553,35.38,pass,matched
+CPU,4096,30045,158.95,pass,matched
+CUDA,4096,94538,49.14,pass,matched and deadline
+CUDA,4352,87501,57.05,pass,deadline neighbor
+CUDA,12288,117627,121.83,pass,peak over 60.18 seconds
+CUDA,17920,107468,194.59,pass,largest qualified
+CUDA,18432,,,guard,host system commit reserve

@@ -52,6 +52,6 @@ The terrain frame is east, north, up in metres. Trajectory rows are `[time_s, ea
 | `replay_example(manifest, output, *, repeat=1)` | Replays from an existing `fixture.json` into a separate directory and returns the `replay.json` receipt. |
 | `rover_profiles(*, custom=False)` | Returns an independent, editable profile dictionary. Use `custom=True` for the guest example. |
 | `export_scene(output, *, profiles=None)` | Returns the authored bundle manifest. Pass an editable dictionary, a rover profile JSON path, or omit `profiles` for stock rovers. Requires NumPy. |
-| `drive_rover(bundle, rover_id)` | Runs the bundle directory and returns the drive receipt in memory. Requires the pinned MuJoCo CPU environment. |
+| `drive_rover(bundle, rover_id, *, sensors=None)` | Runs the bundle directory and returns the drive receipt in memory. Requires the pinned MuJoCo CPU environment. Pass `sensors` to stream a window-integrated IMU and a star tracker; the receipt then gains `sensor_streams` (see [sensor models](sensors.md)). |
 
 Use fresh output directories for repeat runs. These functions cover the authored workflows and are the supported integration surface for this release candidate. Keep the RILLE version and the schema names from your manifests with experiment results. The [benchmark runner](../benchmarks/REPRODUCE.md) uses a separate environment and timing protocol.

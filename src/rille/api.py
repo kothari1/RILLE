@@ -55,8 +55,16 @@ def export_scene(
     return export_companion(output, Path(profiles))
 
 
-def drive_rover(bundle: PathInput, rover_id: str) -> dict[str, Any]:
-    """Run the authored settle–drive–brake route with the pinned MuJoCo CPU backend."""
+def drive_rover(
+    bundle: PathInput, rover_id: str, *, sensors: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
+    """Run the authored settle–drive–brake route with the pinned MuJoCo CPU backend.
+
+    Pass ``sensors`` to stream a windowed IMU and a star tracker during the drive. It is a dict with
+    ``imu`` (``rille.sensors.imu.ImuSpec``), ``star_tracker`` (``StarTrackerSpec``), ``site``
+    (``{"lat_deg", "lon_deg"}``), ``epoch_utc``, ``sun`` (``{"azimuth_deg", "elevation_deg"}``),
+    ``output`` (``.npz`` path) and optionally ``imu_mount``. The receipt then gains ``sensor_streams``.
+    """
     from .portable_mujoco import run
 
-    return run(Path(bundle), rover_id)
+    return run(Path(bundle), rover_id, None if sensors is None else dict(sensors))

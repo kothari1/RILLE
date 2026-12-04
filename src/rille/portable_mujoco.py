@@ -276,8 +276,12 @@ def _surface_check(mj, model, data, bundle, terrain):
     }
 
 
-def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
-    """Run one CPU settle, seam traversal and stop with rigid wheel contacts."""
+def run(bundle: Path | TerrainBundle, rover_id: str, sensors: dict | None = None) -> dict:
+    """Run one CPU settle, seam traversal and stop with rigid wheel contacts.
+
+    ``sensors`` optionally streams a windowed IMU and a star tracker during the drive (see
+    ``rille.sensors.drive`` and docs/sensors.md). With ``sensors=None`` nothing changes.
+    """
     import mujoco as mj
 
     if mj.__version__ != PINNED_VERSION:
@@ -286,6 +290,11 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
         bundle = load_bundle(bundle)
     p = _parameters(bundle, rover_id)
     control, mounts = _profile_options(p)
+    rig = None
+    if sensors is not None:
+        from .sensors.drive import SensorRig
+
+        rig = SensorRig(sensors, mounts, bundle)
     xml, elevations = _xml(bundle, p, mounts)
     started = time.perf_counter()
     model = mj.MjModel.from_xml_string(xml)
@@ -307,6 +316,14 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
     data.qpos[:3] = (start_e, north, bundle.height(start_e, north) + p["wheel_radius_m"] + 0.09)
     mj.mj_forward(model, data)
     ray_check = _surface_check(mj, model, data, bundle, terrain)
+    if rig is not None:
+        rig.bind(
+            mj,
+            model,
+            data,
+            TIMESTEP_S,
+            p["chassis_center_up_m"] + p["chassis_half_size_m"][2],
+        )
     observed_enu = []
 
     def advance(seconds, target_rad_s, track_path=False):
@@ -330,6 +347,8 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
                 data.ctrl[::2] = target_rad_s - delta
                 data.ctrl[1::2] = target_rad_s + delta
             mj.mj_step(model, data)
+            if rig is not None:
+                rig.step()
             ids = set()
             for contact in data.contact[: data.ncon]:
                 if contact.dist <= 0 and terrain in (contact.geom1, contact.geom2):
@@ -368,7 +387,7 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
     if mounts:
         checks["bound_sensor_mounts"] = all(row["passed"] for row in before + after)
     profile_asset = bundle.manifest["rover_profiles"]
-    return {
+    receipt = {
         "schema": "lodestar.portable-mujoco-receipt/1.0",
         "engine": "MuJoCo",
         "engine_version": mj.__version__,
@@ -396,3 +415,6 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
         "trajectory_t_enu": observed_enu,
         "scope": "Authored synthetic terrain and CPU rigid contact. MuJoCo fuses the shared posts into one height field. The rigid-contact development profile uses simulated pose for control.",
     }
+    if rig is not None:
+        receipt["sensor_streams"] = rig.finish()
+    return receipt

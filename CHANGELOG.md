@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added a window-integrated IMU and a star tracker (`rille.sensors`) and an optional `sensors` argument to `drive_rover`.
+
 ## 0.1.0rc1
 
 - Added an installable CLI for the authored two-tile scene, direct-light camera outputs, and content-hashed replay.

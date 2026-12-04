@@ -278,6 +278,14 @@ class _ScalarSoil:
         return f_long + rolling, f_lat, s, tan_beta, z, length, capacity, f_long, rolling
 
 
+def soil_authored(model) -> bool:
+    """True when a portable rover model has soil-authored (``condim=1``) wheel geoms."""
+    return any(
+        model.geom(i).name.startswith("wheel_") and model.geom_condim[i] == 1
+        for i in range(model.ngeom)
+    )
+
+
 class SoilModel:
     """Apply the soil force to one compiled rover model, for any of its data rows.
 

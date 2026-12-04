@@ -15,6 +15,7 @@ import numpy as np
 import warp as wp
 from mujoco_warp._src.types import DeterminismType
 
+from ..soil_warp import require_rigid
 from .rss_cpu_scaling import PHASES, SUBSTEPS, TIMESTEP_S, Batch, load_model
 from .rss_policy_pilot import actions as cpu_actions
 from .rss_policy_pilot import observe as policy_observe
@@ -275,6 +276,7 @@ class GpuFleet:
     def __init__(
         self, model, worlds, cohort, mode, target, policy, limits, fields, audit, *, nccdmax=None
     ):
+        require_rigid(model)  # soil-authored wheels are frictionless without SoilWarp
         self.count = worlds
         self.device = wp.get_device("cuda:0")
         start = perf_counter()

@@ -52,6 +52,7 @@ Open `out/demo` for RGB, optical depth, solar visibility, sky/terrain validity, 
 | Export an inspectable scene for another simulator | [OpenUSD setup](docs/setup.md) | OpenUSD |
 | Call RILLE from my own harness | [Python API](docs/python-api.md) | Python, with the selected backend installed |
 | Compare physics throughput under matched outputs | [Pinned scaling guide](benchmarks/REPRODUCE.md) | MuJoCo CPU or the qualified MJWarp CUDA configuration |
+| Train a policy with my own actions (step/reset, PPO example) | [RL environment](docs/rl-env.md) | MuJoCo CPU or MJWarp CUDA |
 
 The [setup and dependency map](docs/setup.md) covers backend locks, platform support, and how to verify the device. The [research workload guide](docs/experiments.md) gives inputs and metrics for perception, rover contact, sensor delivery, parallel rollouts, and policy tests.
 

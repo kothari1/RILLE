@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added `rille.env.RoverVecEnv`: a batched step/reset environment (gymnasium vector style, same-step auto-reset) over MuJoCo CPU or MJWarp, with caller-supplied actions, the seam-route task, per-world solver overflow bits, a PPO example and a throughput script.
+
 ## 0.1.0rc1
 
 - Added an installable CLI for the authored two-tile scene, direct-light camera outputs, and content-hashed replay.

@@ -55,8 +55,12 @@ def export_scene(
     return export_companion(output, Path(profiles))
 
 
-def drive_rover(bundle: PathInput, rover_id: str) -> dict[str, Any]:
-    """Run the authored settle–drive–brake route with the pinned MuJoCo CPU backend."""
+def drive_rover(bundle: PathInput, rover_id: str, *, soil: Any = None) -> dict[str, Any]:
+    """Run the authored settle–drive–brake route with the pinned MuJoCo CPU backend.
+
+    ``soil`` optionally takes a ``rille.soil.SoilSpec`` for the opt-in wheel-soil slip
+    model (see ``docs/soil.md``); the default keeps rigid wheel contact.
+    """
     from .portable_mujoco import run
 
-    return run(Path(bundle), rover_id)
+    return run(Path(bundle), rover_id, soil=soil)

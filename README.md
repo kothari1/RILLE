@@ -49,6 +49,7 @@ Open `out/demo` for RGB, optical depth, solar visibility, sky/terrain validity, 
 | Generate and replay the same camera case | [Quickstart](#quickstart) | Python, CPU |
 | Change the camera and Sun, then compare depth and visibility | [Terrain and camera guide](docs/terrain-and-rovers.md#camera-and-sun) | Python or optional Warp CPU/CUDA |
 | Drive a stock rover or port a custom wheeled rover | [Rover migration guide](docs/terrain-and-rovers.md#bring-your-rover) | MuJoCo CPU |
+| Make wheels slip on regolith (opt-in soil model) | [Wheel–soil slip model](docs/soil.md) | MuJoCo CPU |
 | Export an inspectable scene for another simulator | [OpenUSD setup](docs/setup.md) | OpenUSD |
 | Call RILLE from my own harness | [Python API](docs/python-api.md) | Python, with the selected backend installed |
 | Compare physics throughput under matched outputs | [Pinned scaling guide](benchmarks/REPRODUCE.md) | MuJoCo CPU or the qualified MJWarp CUDA configuration |

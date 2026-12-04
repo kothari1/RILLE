@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the opt-in `rille.soil` wheel-soil slip model (Janosi-Hanamoto traction, Bekker sinkage and compaction, slip-angle lateral force) for MuJoCo CPU `run()` and `Batch`. It is off by default and rigid receipts are unchanged. See [docs/soil.md](docs/soil.md) and the slope-sweep receipt in `benchmarks/soil/`.
+
 ## 0.1.0rc1
 
 - Added an installable CLI for the authored two-tile scene, direct-light camera outputs, and content-hashed replay.

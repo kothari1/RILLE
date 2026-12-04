@@ -169,7 +169,7 @@ def _mount_readback(mj, model, data, mounts):
     return result
 
 
-def _xml(bundle, p, mounts=()):
+def _xml(bundle, p, mounts=(), soil=None):
     doc = ET.Element("mujoco", model="lodestar-portable-rover")
     ET.SubElement(doc, "compiler", angle="radian")
     ET.SubElement(doc, "option", timestep=str(TIMESTEP_S), gravity=f"0 0 {-GRAVITY_M_S2}")
@@ -207,6 +207,10 @@ def _xml(bundle, p, mounts=()):
                 mass=str(p["wheel_mass_kg"]),
                 size=f"{p['wheel_radius_m']} {p['wheel_width_m'] / 2}",
             )
+            if soil is not None:
+                # MuJoCo keeps only the normal force; rille.soil supplies the tangential force.
+                wheel[-1].set("condim", "1")
+                wheel[-1].set("priority", "1")
             limit = p["drive_torque_nm"]
             ET.SubElement(
                 drive,
@@ -276,8 +280,12 @@ def _surface_check(mj, model, data, bundle, terrain):
     }
 
 
-def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
-    """Run one CPU settle, seam traversal and stop with rigid wheel contacts."""
+def run(bundle: Path | TerrainBundle, rover_id: str, *, soil=None) -> dict:
+    """Run one CPU settle, seam traversal and stop.
+
+    Wheel contacts are rigid MuJoCo friction by default. Pass a
+    :class:`rille.soil.SoilSpec` to use the opt-in wheel-soil slip model instead.
+    """
     import mujoco as mj
 
     if mj.__version__ != PINNED_VERSION:
@@ -286,11 +294,16 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
         bundle = load_bundle(bundle)
     p = _parameters(bundle, rover_id)
     control, mounts = _profile_options(p)
-    xml, elevations = _xml(bundle, p, mounts)
+    xml, elevations = _xml(bundle, p, mounts, soil)
     started = time.perf_counter()
     model = mj.MjModel.from_xml_string(xml)
     model.hfield_data[:] = elevations
     data = mj.MjData(model)
+    if soil is not None:
+        from .soil import SoilModel
+
+        soil_model = SoilModel(model, soil, radius=p["wheel_radius_m"], width=p["wheel_width_m"])
+        slip_log = []
     terrain = model.geom("terrain").id
     chassis = model.geom("chassis").id
     wheel_ids = {
@@ -329,7 +342,12 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
                 delta = min(max(delta, -cap), cap)
                 data.ctrl[::2] = target_rad_s - delta
                 data.ctrl[1::2] = target_rad_s + delta
-            mj.mj_step(model, data)
+            if soil is None:
+                mj.mj_step(model, data)
+            else:
+                soil_model.step(model, data)
+                if track_path and soil_model.last is not None:
+                    slip_log.append(soil_model.last["slip"])
             ids = set()
             for contact in data.contact[: data.ncon]:
                 if contact.dist <= 0 and terrain in (contact.geom1, contact.geom2):
@@ -368,7 +386,7 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
     if mounts:
         checks["bound_sensor_mounts"] = all(row["passed"] for row in before + after)
     profile_asset = bundle.manifest["rover_profiles"]
-    return {
+    receipt = {
         "schema": "lodestar.portable-mujoco-receipt/1.0",
         "engine": "MuJoCo",
         "engine_version": mj.__version__,
@@ -396,3 +414,17 @@ def run(bundle: Path | TerrainBundle, rover_id: str) -> dict:
         "trajectory_t_enu": observed_enu,
         "scope": "Authored synthetic terrain and CPU rigid contact. MuJoCo fuses the shared posts into one height field. The rigid-contact development profile uses simulated pose for control.",
     }
+    if soil is not None:
+        slips = np.asarray(slip_log) if slip_log else np.zeros((1, len(wheels)))
+        receipt["soil"] = {
+            "model": "rille.soil v1 (Janosi-Hanamoto traction, Bekker sinkage)",
+            "spec": soil.as_dict(),
+            "drive_mean_slip": float(slips.mean()),
+            "drive_p95_abs_slip": float(np.percentile(np.abs(slips), 95)),
+        }
+        receipt["scope"] = (
+            "Authored synthetic terrain with the opt-in rille.soil wheel-soil model: MuJoCo "
+            "supplies wheel normal forces and rille.soil the traction, lateral and compaction "
+            "forces. New physics; route metrics are not comparable to the rigid reference."
+        )
+    return receipt

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added `rille.env.RoverVecEnv`: a batched step/reset environment (gymnasium vector style, same-step auto-reset) over MuJoCo CPU or MJWarp, with caller-supplied actions, the seam-route task, per-world solver overflow bits, a PPO example and a throughput script.
+- Added the opt-in `rille.soil` wheel-soil slip model (Janosi-Hanamoto traction, Bekker sinkage and compaction, slip-angle lateral force) for MuJoCo CPU `run()` and `Batch`. It is off by default and rigid receipts are unchanged. See [docs/soil.md](docs/soil.md) and the slope-sweep receipt in `benchmarks/soil/`.
 
 ## 0.1.0rc1
 

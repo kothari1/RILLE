@@ -28,13 +28,13 @@ SUBSTEPS = 20
 STATE = mj.mjtState.mjSTATE_INTEGRATION
 
 
-def load_model(path, rover, sensor_rig=None, *, arena_kib=None):
+def load_model(path, rover, sensor_rig=None, *, arena_kib=None, soil=None):
     bundle = load_bundle(path)
     p = _parameters(bundle, rover)
     _, mounts = _profile_options(p)
     if sensor_rig is not None:
         mounts = sensor_rig(mounts)
-    xml, elevations = _xml(bundle, p, mounts)
+    xml, elevations = _xml(bundle, p, mounts, soil)
     if arena_kib is not None:
         document = ET.fromstring(xml)
         ET.SubElement(document, "size", memory=f"{arena_kib}K")
@@ -58,8 +58,12 @@ def load_model(path, rover, sensor_rig=None, *, arena_kib=None):
 class Batch:
     """Share one immutable model with independently persistent mutable MuJoCo data."""
 
-    def __init__(self, model, count, workers, substeps=SUBSTEPS, *, align_sensors=False):
+    def __init__(
+        self, model, count, workers, substeps=SUBSTEPS, *, align_sensors=False, soil=None
+    ):
+        """``soil`` is an optional ``rille.soil.SoilModel`` (CPU, one per batch)."""
         self.model = model
+        self.soil = soil
         self.data = [mj.MjData(model) for _ in range(count)]
         self.substeps = substeps
         self.align_sensors = align_sensors
@@ -85,7 +89,10 @@ class Batch:
         for index in range(lo, hi):
             data = self.data[index]
             data.ctrl[:] = self.actions[index]
-            mj.mj_step(self.model, data, nstep=self.substeps)
+            if self.soil is None:
+                mj.mj_step(self.model, data, nstep=self.substeps)
+            else:
+                self.soil.step(self.model, data, nstep=self.substeps)
             if self.align_sensors:
                 mj.mj_forward(self.model, data)
             self.obs[index, :nq] = data.qpos

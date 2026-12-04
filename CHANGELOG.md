@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Added the opt-in `rille.soil` wheel-soil slip model (Janosi-Hanamoto traction, Bekker sinkage and compaction, slip-angle lateral force) for MuJoCo CPU `run()` and `Batch`. It is off by default and rigid receipts are unchanged. See [docs/soil.md](docs/soil.md) and the slope-sweep receipt in `benchmarks/soil/`.
+- Added `rille.soil_warp.SoilWarp`, the MJWarp (GPU) port of the soil model. It is a graph-capturable Warp kernel that writes `xfrc_applied` for every world. `GpuFleet` now refuses a soil-authored model, whose wheels would otherwise be frictionless. Agreement with the CPU model and 1024-world throughput are recorded in `benchmarks/soil/warp-check.json`.
 
 ## 0.1.0rc1
 

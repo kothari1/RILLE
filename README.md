@@ -4,7 +4,7 @@
 
 RILLE (Reproducible Illumination and Locomotion in Lunar Environments) brings a runnable two-tile terrain, configurable wheeled rovers, direct solar views, and sealed replay into one Python package. The accompanying GPU benchmark asks which batches still pass contact, braking, reference trajectory, and independent reset checks at speed.
 
-[Quickstart](#quickstart) · [Rover gallery](docs/gallery.md) · [Bring your rover](docs/terrain-and-rovers.md#bring-your-rover) · [Python API](docs/python-api.md) · [Benchmark](benchmarks/README.md) · [Cite](CITATION.cff)
+[Quickstart](#quickstart) · [Rover gallery](docs/gallery.md) · [Bring your rover](docs/terrain-and-rovers.md#bring-your-rover) · [Python API](docs/python-api.md) · [Benchmark](benchmarks/README.md) · [Atlas-039 reproduction](docs/atlas039-reproduction.md) · [Cite](CITATION.cff)
 
 [![Replay of the four-wheel, six-wheel, and guest rovers crossing the authored tile seam](media/authored-rover-replay-preview.gif)](docs/gallery.md)
 

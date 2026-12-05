@@ -12,6 +12,8 @@ from rille.soil import SoilSpec
 
 receipt = drive_rover("benchmarks/fixture", "compact-four", soil=SoilSpec())
 print(receipt["soil"]["drive_mean_slip"], receipt["checks"])
+
+firm = SoilSpec.lunar_regolith_firm()  # firmer literature preset, see below
 ```
 
 For batched 20 Hz stepping, author the model with soil and give `Batch` a `SoilModel`:
@@ -50,21 +52,51 @@ MuJoCo still resolves wheel–terrain contact, but only the **normal** force: wh
 
 Slope dependence is not added by hand. The MuJoCo normal load already carries `cos θ` and load transfer. The downslope gravity component can only be resisted by the soil force. In the steady uphill sweep, drawbar pull over weight reproduces `sin θ` to three decimals.
 
-### Default parameters and where they come from
+### Parameter sets and where they come from
 
-| Field | Default | Source / status |
-| --- | --- | --- |
-| `cohesion_pa` | 170 Pa | Lunar soil simulant (LSS), Wong, *Theory of Ground Vehicles* (2008) terrain table, after Bekker / Costes et al. (NASA TR R-401, 1972) |
-| `friction_angle_deg` | 35° | Same LSS row. The Lunar Sourcebook (Carrier et al. 1991, ch. 9) gives in-situ ranges of roughly c 0.1–1 kPa and φ 30–50° |
-| `shear_modulus_m` (K) | 1.8 cm | LRV / lunar-simulant value commonly quoted with the above. **Assumption** for this rover |
-| `lateral_shear_modulus_m` | = K | **Assumption** |
-| `sinkage_exponent` (n) | 1 | LSS row |
-| `k_c_n_per_m_n1` | 1.4 kN/m² | LSS row |
-| `k_phi_n_per_m_n2` | 820 kN/m³ | LSS row |
-| `slip_velocity_floor_m_s` | 0.05 m/s | Numerical regularisation, not physics |
-| `max_load_factor` | 4 | Numerical guard: the load the soil sees is capped at 4× the static per-wheel load |
+There are two named sets. `SoilSpec()` (the default) is unchanged. `SoilSpec.lunar_regolith_firm()` is a firmer preset. Both are **literature values, not field-calibrated**. Neither was fitted to a RILLE rover or a site. `rille.soil.LUNAR_REGOLITH_FIRM_SOURCES` carries the per-parameter citations in code.
 
-Treat every value as uncertain by about a factor of two for real regolith at a real site. None was fitted to a RILLE rover. The script also runs a firmer **sensitivity** case, `c = 520 Pa, φ = 42°`, close to the Sourcebook's typical intercrater top-layer values. Check that table before citing these numbers.
+| Field | Default `SoilSpec()` | Source | `lunar_regolith_firm()` | Source |
+| --- | ---: | --- | ---: | --- |
+| `cohesion_pa` | 170 Pa | Lunar Sourcebook ch. 9 (Carrier, Olhoeft & Mendell 1991), Table 9.14, p. 529: c_b = 0.017 N/cm² (after Costes et al. 1972) | 520 Pa | Lunar Sourcebook Table 9.12, p. 510: recommended typical in-situ value, 0–15 cm, intercrater (range 0.44–0.62 kPa) |
+| `friction_angle_deg` | 35° | Table 9.14, p. 529: φ_b | 42° | Table 9.12, p. 510, 0–15 cm (range 41–43°) |
+| `shear_modulus_m` (K) | 1.8 cm | Table 9.14, p. 529. Costes et al. give 1.78 cm; the Sourcebook footnotes a unit-conversion error in Mitchell et al. (1973a, 1974) | 1.02 cm | Lower bound of the LRV design range K = 1.78 ± 0.76 cm (Costes, Farmer & George 1972, NASA TR R-401, as tabulated in Carrier 2006 §2; Boeing soil type C1) |
+| `sinkage_exponent` (n) | 1 | Table 9.14 | 1 | Same; fixed at 1 for every LRV soil type (Carrier 2006 §2) |
+| `k_c_n_per_m_n1` | 1.4 kN/m² | Table 9.14: 0.14 N/cm² | 2.8 kN/m² | Upper bound of the Costes et al. range 0–0.28 N/cm² (Carrier 2006 §2, soil types C and C1) |
+| `k_phi_n_per_m_n2` | 820 kN/m³ | Table 9.14: 0.82 N/cm³ | 820 kN/m³ | Same for every LRV soil type |
+| `lateral_shear_modulus_m` | = K | **Assumption** | = K | **Assumption** |
+| `slip_velocity_floor_m_s` | 0.05 m/s | Numerical regularisation, not physics | 0.05 m/s | Same |
+| `max_load_factor` | 4 | Numerical guard: the soil sees at most 4× the static per-wheel load | 4 | Same |
+
+The default is the LRV design median, Boeing "soil type B". Costes et al. and Mitchell et al. judged it the best match to Apollo 15 LRV performance (Carrier 2006 §4). The same section notes that all 38 analysed soil sets predicted LRV performance reasonably, because the LRV's low ground pressure made it nearly independent of soil type. That match is therefore a weak constraint. Earlier versions of this page credited the default to Wong's *Theory of Ground Vehicles* terrain table. The values are the Lunar Sourcebook Table 9.14 set. The Wong row was not re-checked against the book.
+
+**Caveats of the firm preset.**
+
+- It mixes two kinds of data. Cohesion and friction angle are in-situ Mohr–Coulomb strength from Apollo and Lunokhod penetrometer and soil-mechanics data (Table 9.12). The Bekker and Janosi moduli are LRV-era design values based mostly on Surveyor (Costes et al. 1972). Table 9.14's own wheel–soil c_b and φ_b (0.17 kPa, 35°) are lower than the in-situ values.
+- K drives flat-ground slip (see the next section), and it sits at its published **lower bound**. The preset is the firm end of the literature, not a best estimate.
+- Costes et al. (1972, TR R-401) and Wong's book were not read directly. The Costes ranges and the Boeing soil types come from Carrier (2006), which tabulates them. Tables 9.12–9.14 were read from the Lunar Sourcebook PDF.
+
+**Default choice.** `SoilSpec()` stays the Table 9.14 set, for two reasons. It is the one published set that was compared with Apollo 15 rover performance. Changing it would also silently change every soil-on receipt here and the MJWarp agreement check. Paper 3 wants a few percent slip on flat ground. It should pass `SoilSpec.lunar_regolith_firm()` explicitly and report it as the firm end of the literature range.
+
+### What sets flat-ground slip
+
+On flat ground, the drive must mobilise traction equal to Bekker compaction resistance. Compact-four has r = 0.17 m, b = 0.105 m and about 14.6 N per wheel. Sinkage is about 6 mm, and compaction resistance is about 10 % of weight for **both** sets, because k_c is a small part of k_c + b·k_φ. The contact chord is only `L = √(2rz) ≈ 4.5 cm`.
+
+In the small-slip limit, the Janosi law mobilises a fraction of about `sL / 2K`. That gives `s ≈ 2K (R/W) / (L tan φ)`. Flat slip therefore scales with K and with compaction resistance, and only weakly with c and φ. Measured on compact-four at 0° (MuJoCo 4.0.1, [`lunar-firm-curves.json`](../benchmarks/soil/lunar-firm-curves.json)):
+
+| Variant | Flat slip |
+| --- | ---: |
+| Default (Table 9.14) | 11.6 % |
+| Default with k_c = 2.8 kN/m² | 11.6 % |
+| Default with Table 9.12 c, φ (the old "firm sensitivity" case) | 8.1 % |
+| Default with K = 1.02 cm | 6.6 % |
+| Boeing soil type C1 as published (c 0.35 kPa, φ 39°, K 1.02 cm, k_c 2.8 kN/m²) | 5.3 % |
+| `lunar_regolith_firm()` with K = 1.78 cm | 8.0 % |
+| **`lunar_regolith_firm()`** | **4.6 %** |
+
+Within published ranges, flat slip goes no lower than about 4.6 % (compact-four) and 6.9 % (survey-six, r = 0.11 m). The Lunar Sourcebook reports measured LRV wheel slip of 2–3 % (p. 526). That was for an 82 cm × 23 cm wire-mesh wheel carrying a much larger load.
+
+To reach 2–3 % with this small, narrow rigid wheel, K would have to fall below about 0.65 cm, under the published 1.02 cm lower bound. The alternative is lower compaction resistance: a wider or larger wheel, or a contact model with less sinkage. Neither change was made here, and no value was pushed outside the literature.
 
 ## Validation (`scripts/soil_slope_sweep.py`)
 
@@ -72,7 +104,7 @@ Treat every value as uncertain by about a factor of two for real regolith at a r
 python scripts/soil_slope_sweep.py --output benchmarks/soil/slope-sweep.json
 ```
 
-The planar runs use a flat plane under lunar gravity tilted by the slope angle, which is exact for a plane. Each run is a 1.5 s settle, then 20 s at the profile drive target with a heading-hold skid controller. Steady values are means over the second half of the drive. The committed receipt is [`benchmarks/soil/slope-sweep.json`](../benchmarks/soil/slope-sweep.json): compact-four, MuJoCo 3.3.7, Windows CPU.
+The planar runs use a flat plane under lunar gravity tilted by the slope angle, which is exact for a plane. Each run is a 1.5 s settle, then 20 s at the profile drive target with a heading-hold skid controller. Steady values are means over the second half of the drive. The committed receipt is [`benchmarks/soil/slope-sweep.json`](../benchmarks/soil/slope-sweep.json): compact-four, MuJoCo 3.3.7, Windows CPU. The same script on MuJoCo 4.0.1 CPU wrote [`slope-sweep-mujoco401.json`](../benchmarks/soil/slope-sweep-mujoco401.json). Every planar slip, v_x and v_y agrees with 3.3.7 to 3e-9, so the table below holds for both versions. Route results on 4.0.1 are below.
 
 | Slope (+ = uphill) | Rigid slip | Soil slip | Soil v_x (m/s) | Firm-soil slip |
 | ---: | ---: | ---: | ---: | ---: |
@@ -86,7 +118,7 @@ The planar runs use a flat plane under lunar gravity tilted by the slope angle, 
 | +15° | 0.1 % | +61.4 % | 0.084 | +37.2 % |
 | +20° | 0.2 % | +83.1 % | 0.036 | +52.1 % |
 
-Slip rises monotonically with slope and the rover still makes net progress at 20°. Flat-ground slip is about 12 %, higher than the "few percent" often quoted for large rovers. On flat ground, Bekker compaction resistance for this small, light, narrow wheel is about 10 % of weight (sinkage about 6 mm), and the short contact patch (`L/K ≈ 2.4`) needs a large slip to mobilise that much traction. A wider or larger wheel, or firmer soil, lowers it. Downhill, the velocity actuator brakes, and slip becomes negative and grows with slope.
+Slip rises monotonically with slope, and the rover still makes net progress at 20°. Flat-ground slip is about 12 %, higher than the "few percent" often quoted for large rovers. "What sets flat-ground slip" above explains why. Downhill, the velocity actuator brakes, and slip becomes negative and grows with slope.
 
 **Cross-slope.** Heading hold along +x on a cross-slope that falls toward the rover's right:
 
@@ -113,7 +145,62 @@ With soil, the lateral velocity is far from zero, and a non-holonomic constraint
 
 On the default loose soil, both rovers slide sideways off the corridor on the authored depression's flank. Local cross-slopes there reach roughly 25–30°, close to φ = 35°. The yaw-only route controller has no slip compensation. This is the behaviour the model exists to expose, not a numerical failure. The `Batch` path with soil, at 20 Hz × 20 substeps on the same fixture, stays finite, crosses the seam, brakes below 0.03 m/s, and replays identically across worlds.
 
+**MuJoCo 4.0.1 route.** `run()` refuses any MuJoCo except its 3.3.7 lock. On 4.0.1 the harness (`route_run`) calls the unchanged `run()` body and lifts only that version gate. Each receipt row records this in `route_engine`. The controller, gains and checks are untouched. Results match 3.3.7 except for **survey-six rigid**, which fails `chassis_clear` on 4.0.1 and passes on 3.3.7. That is a rigid-contact difference between MuJoCo versions, not a soil effect.
+
 **Cost.** The per-step Python hot path costs about 75 µs against about 17 µs for `mj_step`. A planar soil drive takes about 4× the wall time of a rigid one. The fixture `run()` takes about 1.8–1.9×, because ray checks and per-step contact bookkeeping dominate there.
+
+## Firm preset: curves and fixture (`scripts/soil_calibration_curves.py`)
+
+```bash
+python scripts/soil_calibration_curves.py --output benchmarks/soil/lunar-firm-curves.json
+python scripts/plot_soil_curves.py benchmarks/soil/lunar-firm-curves.json docs/media/soil-slip-curves.png
+```
+
+The receipt is [`benchmarks/soil/lunar-firm-curves.json`](../benchmarks/soil/lunar-firm-curves.json): MuJoCo 4.0.1 CPU (the Paper 3 pin), Windows, with the same planar harness and 20 s drives as above. The plot needs matplotlib, which no RILLE venv has. The PNG was rendered from the JSON alone with a system Python 3.14 and matplotlib 3.11.
+
+![Slip vs slope and cross-slope drift for rigid, default and firm soil](media/soil-slip-curves.png)
+
+Steady slip, with v_x in m/s in brackets (+ = uphill):
+
+| Slope | compact-four rigid | compact-four default | compact-four **firm** | survey-six default | survey-six **firm** |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| −15° | −0.1 % | −21.3 % (0.331) | −8.5 % (0.285) | −25.0 % | −9.8 % |
+| −10° | −0.1 % | −8.7 % (0.278) | −3.6 % (0.263) | −9.1 % | −3.7 % |
+| −5° | 0.0 % | +1.4 % (0.243) | +0.5 % (0.245) | +4.0 % | +1.5 % |
+| 0° | 0.0 % | +11.6 % (0.211) | **+4.6 %** (0.228) | +18.1 % | **+6.9 %** |
+| +5° | 0.0 % | +24.0 % (0.176) | **+9.1 %** (0.211) | +35.0 % | +13.1 % |
+| +10° | +0.1 % | +39.8 % (0.135) | **+14.6 %** (0.192) | +56.7 % | +20.3 % |
+| +15° | +0.1 % | +61.4 % (0.084) | **+21.3 %** (0.171) | +79.2 % | +29.0 % |
+| +20° | +0.2 % | +83.1 % (0.036) | +30.2 % (0.147) | +92.4 % | +40.2 % |
+
+Firm-soil slip rises monotonically with slope over −15…+20° for both rovers. On every uphill run, drawbar pull over weight equals `sin θ` to four decimals.
+
+Cross-slope, falling to the rover's right, with heading hold along +x. Steady v_y in m/s, with |v_y|/v_x and the mean slip angle in brackets:
+
+| Cross-slope | Rigid | compact-four default | compact-four **firm** | survey-six default | survey-six **firm** |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5° | −0.0001 | −0.021 (0.10, −5.7°) | −0.009 (0.04, −2.3°) | −0.023 (0.13) | −0.010 (0.05) |
+| 10° | −0.0002 | −0.047 (0.22, −12.5°) | −0.019 (0.09, −4.9°) | −0.050 (0.29) | −0.022 (0.11) |
+| 15° | −0.0003 | −0.080 (0.38, −20.8°) | −0.032 (0.14, −7.9°) | −0.086 (0.50) | −0.035 (0.18) |
+
+Even on firm soil, a 10° cross-slope violates a non-holonomic constraint by about 9–11 % of forward speed. 10° is the upper end of Paper 3's certified routes.
+
+**Sealed fixture route, firm preset** (route controller and checks unchanged):
+
+| Rover | MuJoCo | Path | Passed | Failed checks | End east (m) | Max cross-track (m) | Stop speed (m/s) | Mean drive slip |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| compact-four | 4.0.1 | `run()` body, gate lifted | **yes** | none | 3.900 | 0.036 | 0.014 | 0.17 |
+| compact-four | 3.3.7 | `run()` | **yes** | none | 3.900 | 0.036 | 0.016 | 0.17 |
+| survey-six | 4.0.1 | `run()` body, gate lifted | **no** | `arrived_in_corridor`, `chassis_clear` | 3.639 (stuck) | 0.153 | 0.0001 | 0.14 |
+| survey-six | 3.3.7 | `run()` | **no** | `arrived_in_corridor`, `chassis_clear` | 3.898 (timed out) | 0.151 | 0.004 | 0.12 |
+
+On the default soil, both rovers still fail on 4.0.1, as they did on 3.3.7. They leave the corridor near east 3.0 m on the 25–30° flank.
+
+With the firm preset, compact-four stays within 3.6 cm of the centreline and passes. Survey-six (r = 0.11 m) gets past the flank, drifting about 0.15 m north but staying inside the 0.25 m corridor. Its chassis then grounds on terrain at about (3.90 E, 0.55 N). The first contact is at t ≈ 19.5 s, with the rover at east 3.62 m. On 4.0.1 it high-centres and stops at 3.64 m. On 3.3.7 it scrapes free but is still 2 mm short of the 3.90 m finish when the 24 s drive ends.
+
+This is a ground-clearance failure on the heading-only controller's line, not the cross-slope slide. Rigid survey-six on 4.0.1 also fails `chassis_clear` on this route.
+
+The 20 Hz `Batch` path runs an open-loop wheel-rate schedule with no heading controller, on 2 worlds. With the firm preset on 4.0.1, it stays finite, crosses the seam, and keeps the worlds bit-identical. It ends at east 3.29 m for compact-four (terminal speed 0.006 m/s) and 2.85 m for survey-six (0.016 m/s).
 
 ## MJWarp (GPU): `rille.soil_warp`
 
@@ -172,6 +259,9 @@ Each call launches two kernels and does no host synchronisation, so `apply()` ca
 
 ## Limitations and scope
 
+- **Literature parameters only.** Neither set is calibrated against measured slip for a RILLE rover, a test-bed wheel or a site. The firm preset sits at the published firm end of K.
+- **Tests and MuJoCo versions.** `tests/test_soil.py` runs on MuJoCo 3.3.7 and 4.0.1 CPU. Only `test_run_without_soil_is_bit_identical` skips on 4.0.1, because `run()` is pinned to 3.3.7. The `Batch`/`load_model` path has no pin, so both versions test soil-off identity and a soil-on firm-preset `Batch` run.
+
 - **GPU port is float32 and has its own limits.** See the MJWarp section above.
 - **Explicit coupling with a one-step lag.** Forces use the previous step's contacts and state. The slip-velocity floor keeps this stable, but braking on a slope **creeps** slowly instead of holding statically. The fixture stop speeds of 0.014–0.023 m/s versus about 0.001 m/s rigid come from this. Near rest, rolling resistance fades as `v_x / v_floor`.
 - **No terrain deformation.** Sinkage is a force-model quantity only. The wheel is still collided against the undeformed heightfield. There is no rut memory, multi-pass effect, slip-sinkage, or bulldozing, and no grousers.
@@ -186,5 +276,6 @@ Each call launches two kernels and does no host synchronisation, so `apply()` ca
 - J. Y. Wong and A. R. Reece, "Prediction of rigid wheel performance based on the analysis of soil–wheel stresses," *J. Terramechanics* 4(1), 1967.
 - J. Y. Wong, *Theory of Ground Vehicles*, 4th ed., Wiley, 2008.
 - N. C. Costes, J. E. Farmer, E. B. George, *Mobility Performance of the Lunar Roving Vehicle: Terrestrial Studies – Apollo 15 Results*, NASA TR R-401, 1972.
-- W. D. Carrier III, G. R. Olhoeft, W. Mendell, "Physical properties of the lunar surface," ch. 9 in *Lunar Sourcebook*, Cambridge University Press, 1991.
+- W. D. Carrier III, G. R. Olhoeft, W. Mendell, "Physical properties of the lunar surface," ch. 9 in *Lunar Sourcebook*, Cambridge University Press, 1991. Tables 9.12 (p. 510), 9.13 (p. 526) and 9.14 (p. 529). https://www.lpi.usra.edu/publications/books/lunar_sourcebook/pdf/Chapter09.pdf
+- W. D. Carrier III, *Lunar Soil Simulation and Trafficability Parameters*, Lunar Geotechnical Institute, 2006. https://www.lpi.usra.edu/lunar/surface/carrier_lunar_trafficability_param.pdf
 - G. Ishigami, A. Miwa, K. Nagatani, K. Yoshida, "Terramechanics-based model for steering maneuver of planetary exploration rovers on loose soil," *J. Field Robotics* 24(3), 2007.

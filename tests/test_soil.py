@@ -24,7 +24,15 @@ def pinned_mujoco() -> bool:
 if HAS_NUMPY:
     import numpy as np
 
-    from rille.soil import SoilSpec, _ScalarSoil, shear_fraction, sinkage, slip_ratio, wheel_forces
+    from rille.soil import (
+        LUNAR_REGOLITH_FIRM_SOURCES,
+        SoilSpec,
+        _ScalarSoil,
+        shear_fraction,
+        sinkage,
+        slip_ratio,
+        wheel_forces,
+    )
 
 R, B, N = 0.17, 0.105, 14.6  # compact-four wheel radius, width and static load on the Moon
 
@@ -57,6 +65,33 @@ class TestSoilForceModel(unittest.TestCase):
         with self.assertRaises(Exception):
             SoilSpec().cohesion_pa = 1.0  # frozen
         self.assertEqual(SoilSpec().lateral_modulus_m, SoilSpec().shear_modulus_m)
+
+    def test_firm_preset_is_sourced_and_inside_published_ranges(self):
+        firm = SoilSpec.lunar_regolith_firm()
+        self.assertEqual(firm.name, "lunar-regolith-firm-lit")
+        self.assertIn("not field-calibrated", LUNAR_REGOLITH_FIRM_SOURCES["status"])
+        physical = (
+            "cohesion_pa",
+            "friction_angle_deg",
+            "shear_modulus_m",
+            "sinkage_exponent",
+            "k_c_n_per_m_n1",
+            "k_phi_n_per_m_n2",
+        )
+        for key in physical:
+            self.assertIn(key, LUNAR_REGOLITH_FIRM_SOURCES)
+        # Lunar Sourcebook Table 9.12 (0-15 cm) and the Costes et al. (1972) LRV ranges.
+        self.assertTrue(440 <= firm.cohesion_pa <= 620)
+        self.assertTrue(41 <= firm.friction_angle_deg <= 43)
+        self.assertTrue(0.0102 <= firm.shear_modulus_m <= 0.0254)
+        self.assertTrue(0 <= firm.k_c_n_per_m_n1 <= 2800)
+        self.assertEqual((firm.sinkage_exponent, firm.k_phi_n_per_m_n2), (1.0, 820000.0))
+        self.assertEqual(SoilSpec.lunar_regolith_firm(cohesion_pa=440.0).cohesion_pa, 440.0)
+        self.assertEqual(SoilSpec().name, "lunar-soil-simulant-wong2008")  # default unchanged
+        # Firmer soil mobilises the same traction at lower slip.
+        f_default = self.forces(0.24, 0.24 * 0.95)[2]["traction_n"]
+        f_firm = self.forces(0.24, 0.24 * 0.95, spec=firm)[2]["traction_n"]
+        self.assertGreater(float(f_firm), float(f_default))
 
     def test_zero_slip_gives_zero_traction(self):
         _, f_lat, details = self.forces(0.24, 0.24)
@@ -170,6 +205,32 @@ class TestSoilIntegration(unittest.TestCase):
         cross = drive(self.bundle, self.p, SoilSpec(), 15, cross=True, drive_s=5.0)
         self.assertLess(cross["steady_v_y_m_s"], -0.02)  # slides downhill: NHC violated
 
+    def test_firm_preset_slips_less_and_monotonically(self):
+        drive, firm = self.sweep.drive, SoilSpec.lunar_regolith_firm()
+        slips = [drive(self.bundle, self.p, firm, s, drive_s=5.0)["steady_slip_ratio"] for s in (0, 5, 10)]
+        default_flat = drive(self.bundle, self.p, SoilSpec(), 0, drive_s=5.0)["steady_slip_ratio"]
+        self.assertTrue(0.02 < slips[0] < default_flat)
+        self.assertTrue(slips[0] < slips[1] < slips[2])
+
+    def test_batch_with_soil_on_installed_mujoco(self):
+        # Batch/load_model carry no version pin, so this exercises soil on MuJoCo 4.x too.
+        from rille.scaling.rss_cpu_scaling import Batch, load_model
+        from rille.soil import SoilModel
+
+        spec = SoilSpec.lunar_regolith_firm()
+        model, _, target, _, _ = load_model(FIXTURE, "compact-four", soil=spec)
+        soil = SoilModel(model, spec, radius=R, width=B)
+        batch = Batch(model, 2, 1, soil=soil)
+        start = batch.obs.copy()
+        for action in [0.0] * 10 + [target] * 40:
+            batch.actions.fill(action)
+            batch.step()
+        self.assertTrue(np.isfinite(batch.obs).all())
+        self.assertTrue(np.array_equal(batch.obs[0], batch.obs[1]))
+        self.assertGreater(batch.obs[0, 0] - model.qpos0[0], 0.05)  # drove east
+        self.assertIsNotNone(soil.last)
+        self.assertFalse(np.array_equal(start, batch.obs))
+
     @unittest.skipUnless(pinned_mujoco(), "Requires the exact demo drive environment")
     def test_run_without_soil_is_bit_identical(self):
         from rille.portable_mujoco import run
@@ -181,8 +242,8 @@ class TestSoilIntegration(unittest.TestCase):
         self.assertEqual(default, explicit)
         self.assertNotIn("soil", default)
 
-    @unittest.skipUnless(pinned_mujoco(), "Requires the exact demo drive environment")
     def test_batch_without_soil_is_bit_identical(self):
+        # No version pin: Batch/load_model compare soil=None with the default on any MuJoCo.
         from rille.scaling.rss_cpu_scaling import Batch, load_model
 
         model, _, target, _, pins = load_model(FIXTURE, "compact-four")

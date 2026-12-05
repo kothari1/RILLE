@@ -31,19 +31,31 @@ Sources
   as a function of slip for tracked vehicles in deformable soils. Proc. 1st ISTVS.
 * Wong, J. Y., Reece, A. R. (1967). Prediction of rigid wheel performance based on
   the analysis of soil-wheel stresses. J. Terramechanics 4(1).
-* Wong, J. Y. (2008). *Theory of Ground Vehicles*, 4th ed., Wiley. Terrain value
-  table entry "lunar soil simulant (LSS)": n = 1, k_c = 1.4 kN/m^(n+1),
-  k_phi = 820 kN/m^(n+2), c = 0.17 kPa, phi = 35 deg (from Bekker / Costes et al.).
+* Carrier, W. D., Olhoeft, G. R., Mendell, W. (1991). Physical properties of the
+  lunar surface, ch. 9 in *Lunar Sourcebook*, Cambridge U. Press. Table 9.14
+  (p. 529), "Trafficability soil parameters (after Costes et al., 1972; Mitchell
+  et al., 1973a, 1974)": n = 1, k_c = 0.14 N/cm^2 (1.4 kN/m^2), k_phi = 0.82 N/cm^3
+  (820 kN/m^3), c_b = 0.017 N/cm^2 (0.17 kPa), phi_b = 35 deg, K = 1.8 cm. This is
+  the default below. Table 9.12 (p. 510) gives recommended in-situ cohesion and
+  friction angle by depth (intercrater): 0-15 cm c = 0.52 kPa (0.44-0.62),
+  phi = 42 deg (41-43). Table 9.13 (p. 526): LRV wheel slip 2-3 %.
 * Costes, N. C., Farmer, J. E., George, E. B. (1972). Mobility performance of the
   Lunar Roving Vehicle: terrestrial studies - Apollo 15 results. NASA TR R-401.
-* Carrier, W. D., Olhoeft, G. R., Mendell, W. (1991). Physical properties of the
-  lunar surface, ch. 9 in *Lunar Sourcebook*. Ranges c ~ 0.1-1 kPa, phi ~ 30-50 deg.
+  LRV design ranges: c_b 0-0.035 N/cm^2, phi_b 35 +/- 4 deg, K 1.78 +/- 0.76 cm,
+  n = 1, k_c 0-0.28 N/cm^2, k_phi 0.82 N/cm^3 (as summarised by Carrier 2006).
+* Carrier, W. D. (2006). Lunar soil simulation and trafficability parameters.
+  Lunar Geotechnical Institute, LPI-hosted report, sections 1-2: the Boeing LRV
+  soil types A, A1, B, C, C1 built from those ranges; B (= Table 9.14) was judged
+  the best match to Apollo 15 LRV performance.
+* Wong, J. Y. (2008). *Theory of Ground Vehicles*, 4th ed., Wiley. Commonly cited
+  for the same lunar-soil row; not re-checked against the book.
 * Ishigami, G. et al. (2007). Terramechanics-based model for steering maneuver of
   planetary exploration rovers on loose soil. J. Field Robotics 24(3). Lateral
   shear from slip angle.
 
 Assumptions (not measured for any particular rover or site): shear deformation
-modulus K = 1.8 cm is the commonly quoted LRV/lunar-simulant value; the lateral
+modulus K = 1.8 cm is the Table 9.14 value (Costes et al. give 1.78 cm; the
+Sourcebook footnotes a units-conversion error in Mitchell et al.); the lateral
 modulus K_y defaults to K; the lateral shear displacement is taken as
 ``x * tan(beta)`` along the patch (no slip coupling); the shear strength in the
 lateral direction uses the same c and phi; contact length is the chord of the
@@ -63,9 +75,10 @@ import numpy as np
 class SoilSpec:
     """Validated soil and contact-model parameters in SI units.
 
-    Defaults are the lunar soil simulant row of Wong (2008) / Bekker (1969),
-    with K from the LRV studies. All are uncertain by a factor of ~2 for real
-    regolith; see module docstring.
+    Defaults are the Lunar Sourcebook Table 9.14 trafficability set (after
+    Costes et al. 1972), the LRV design median ("soil type B"). All are uncertain
+    by a factor of ~2 for real regolith; see module docstring.
+    :meth:`lunar_regolith_firm` is a firmer literature preset.
     """
 
     cohesion_pa: float = 170.0
@@ -114,12 +127,65 @@ class SoilSpec:
         if not isinstance(self.name, str) or not self.name:
             raise ValueError("SoilSpec.name must be a non-empty string")
 
+    @classmethod
+    def lunar_regolith_firm(cls, **overrides) -> SoilSpec:
+        """Firmer lunar regolith: literature values, not field-calibrated.
+
+        Cohesion and friction angle are the Lunar Sourcebook's recommended typical
+        in-situ values for the top 15 cm of intercrater regolith (Table 9.12);
+        the Bekker/Janosi moduli are the firm end of the LRV design ranges of
+        Costes et al. (1972), i.e. Boeing soil type C1. Every value lies inside a
+        published range; see :data:`LUNAR_REGOLITH_FIRM_SOURCES`.
+        """
+        values = {
+            "cohesion_pa": 520.0,
+            "friction_angle_deg": 42.0,
+            "shear_modulus_m": 0.0102,
+            "sinkage_exponent": 1.0,
+            "k_c_n_per_m_n1": 2800.0,
+            "k_phi_n_per_m_n2": 820000.0,
+            "name": "lunar-regolith-firm-lit",
+        }
+        return cls(**(values | overrides))
+
     @property
     def lateral_modulus_m(self) -> float:
         return self.lateral_shear_modulus_m or self.shear_modulus_m
 
     def as_dict(self) -> dict:
         return asdict(self)
+
+
+LUNAR_REGOLITH_FIRM_SOURCES = {
+    "status": "literature values, not field-calibrated",
+    "cohesion_pa": (
+        "0.52 kPa: Lunar Sourcebook ch. 9 (Carrier, Olhoeft & Mendell 1991), Table 9.12, "
+        "p. 510, recommended typical value for 0-15 cm depth, intercrater (range 0.44-0.62)"
+    ),
+    "friction_angle_deg": (
+        "42 deg: Lunar Sourcebook Table 9.12, p. 510, 0-15 cm (range 41-43)"
+    ),
+    "shear_modulus_m": (
+        "1.02 cm: lower bound of the LRV design range K = 1.78 +/- 0.76 cm, Costes, Farmer & "
+        "George (1972) NASA TR R-401, as tabulated by Carrier (2006) sec. 2 (Boeing soil type C1)"
+    ),
+    "sinkage_exponent": "1: Costes et al. (1972) design value; Lunar Sourcebook Table 9.14, p. 529",
+    "k_c_n_per_m_n1": (
+        "2.8 kN/m^2 (0.28 N/cm^2): upper bound of the Costes et al. (1972) design range "
+        "0-0.28 N/cm^2, Carrier (2006) sec. 2 (soil types C, C1)"
+    ),
+    "k_phi_n_per_m_n2": (
+        "820 kN/m^3 (0.82 N/cm^3): Costes et al. (1972), the same for every LRV soil type; "
+        "Lunar Sourcebook Table 9.14, p. 529"
+    ),
+    "lateral_shear_modulus_m": "= shear_modulus_m (assumption, no lunar source)",
+    "caveat": (
+        "Mixes in-situ Mohr-Coulomb strength (Table 9.12, from Apollo/Lunokhod penetrometer "
+        "data) with LRV-era bevameter design moduli; Table 9.14's wheel-soil c_b, phi_b are "
+        "lower (0.17 kPa, 35 deg). LRV performance was insensitive to the soil set "
+        "(Carrier 2006 sec. 4)."
+    ),
+}
 
 
 def slip_ratio(omega_r, v_x, floor):

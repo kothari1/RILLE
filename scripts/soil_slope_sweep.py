@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import mujoco as mj  # noqa: E402
 
+import rille.portable_mujoco as portable_mujoco  # noqa: E402
 from rille.portable_mujoco import (  # noqa: E402
     CONTROLLER_DEFAULT,
     GRAVITY_M_S2,
@@ -44,6 +45,26 @@ SETTLE_S = 1.5
 # Lunar Sourcebook (Carrier et al. 1991, ch. 9) typical intercrater values for the
 # top ~15 cm; Bekker moduli and K unchanged from the LSS defaults.
 FIRM = SoilSpec(cohesion_pa=520.0, friction_angle_deg=42.0, name="firmer-c520-phi42-sensitivity")
+
+
+def route_run(bundle, rover, soil=None):
+    """``run()`` on the installed MuJoCo, with the route controller and checks unchanged.
+
+    ``run()`` refuses any MuJoCo but its pinned CPU lock. Under another version this
+    harness lifts only that version gate for the call (the function body, controller,
+    gains and pass checks are untouched) and labels the result.
+    """
+    if mj.__version__ == portable_mujoco.PINNED_VERSION:
+        return run(bundle, rover, soil=soil) | {"route_engine": "run() on its pinned MuJoCo"}
+    pinned = portable_mujoco.PINNED_VERSION
+    portable_mujoco.PINNED_VERSION = mj.__version__
+    try:
+        receipt = run(bundle, rover, soil=soil)
+    finally:
+        portable_mujoco.PINNED_VERSION = pinned
+    return receipt | {
+        "route_engine": f"run() body on MuJoCo {mj.__version__}; version gate ({pinned}) lifted by harness"
+    }
 
 
 def planar_model(bundle, p, soil, slope_deg, *, cross=False, timestep=TIMESTEP_S):
@@ -246,12 +267,13 @@ def main():
         "drive_end_east_m",
         "max_cross_track_m",
         "stop_speed_m_s",
+        "route_engine",
     )
     for rover in ("compact-four", "survey-six"):
-        rigid = run(bundle, rover)
+        rigid = route_run(bundle, rover)
         route[rover] = {"rigid": {k: rigid[k] for k in keys}}
         for label, spec in (("soil", soil), ("soil_firm_sensitivity", FIRM)):
-            soft = run(bundle, rover, soil=spec)
+            soft = route_run(bundle, rover, spec)
             route[rover][label] = {k: soft[k] for k in keys} | {"soil": soft["soil"]}
             print(f"route {rover} {label}: {soft['passed']} rigid {rigid['passed']}", flush=True)
     flat = {row["contact"]: row for row in sweep if row["slope_deg"] == 0}

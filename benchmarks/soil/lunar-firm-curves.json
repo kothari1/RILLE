@@ -1,0 +1,1153 @@
+{
+  "schema": "rille.soil-calibration-curves/1.0",
+  "mujoco": "4.0.1",
+  "python": "3.12.12",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "timestep_s": 0.0025,
+  "gravity_m_s2": 1.62,
+  "method": "Planar surface with lunar gravity tilted by the slope angle (exact for a plane); 1.5 s settle, 20.0 s at the profile drive target with heading hold; steady state = mean over the second half of the drive. Cross-slope falls to the rover's right (v_y < 0 is downhill).",
+  "specs": {
+    "rigid": null,
+    "default": {
+      "cohesion_pa": 170.0,
+      "friction_angle_deg": 35.0,
+      "shear_modulus_m": 0.018,
+      "lateral_shear_modulus_m": null,
+      "sinkage_exponent": 1.0,
+      "k_c_n_per_m_n1": 1400.0,
+      "k_phi_n_per_m_n2": 820000.0,
+      "contact_length_m": null,
+      "max_sinkage_fraction": 0.5,
+      "slip_velocity_floor_m_s": 0.05,
+      "max_load_factor": 4.0,
+      "name": "lunar-soil-simulant-wong2008"
+    },
+    "lunar_regolith_firm": {
+      "cohesion_pa": 520.0,
+      "friction_angle_deg": 42.0,
+      "shear_modulus_m": 0.0102,
+      "lateral_shear_modulus_m": null,
+      "sinkage_exponent": 1.0,
+      "k_c_n_per_m_n1": 2800.0,
+      "k_phi_n_per_m_n2": 820000.0,
+      "contact_length_m": null,
+      "max_sinkage_fraction": 0.5,
+      "slip_velocity_floor_m_s": 0.05,
+      "max_load_factor": 4.0,
+      "name": "lunar-regolith-firm-lit"
+    }
+  },
+  "firm_sources": {
+    "status": "literature values, not field-calibrated",
+    "cohesion_pa": "0.52 kPa: Lunar Sourcebook ch. 9 (Carrier, Olhoeft & Mendell 1991), Table 9.12, p. 510, recommended typical value for 0-15 cm depth, intercrater (range 0.44-0.62)",
+    "friction_angle_deg": "42 deg: Lunar Sourcebook Table 9.12, p. 510, 0-15 cm (range 41-43)",
+    "shear_modulus_m": "1.02 cm: lower bound of the LRV design range K = 1.78 +/- 0.76 cm, Costes, Farmer & George (1972) NASA TR R-401, as tabulated by Carrier (2006) sec. 2 (Boeing soil type C1)",
+    "sinkage_exponent": "1: Costes et al. (1972) design value; Lunar Sourcebook Table 9.14, p. 529",
+    "k_c_n_per_m_n1": "2.8 kN/m^2 (0.28 N/cm^2): upper bound of the Costes et al. (1972) design range 0-0.28 N/cm^2, Carrier (2006) sec. 2 (soil types C, C1)",
+    "k_phi_n_per_m_n2": "820 kN/m^3 (0.82 N/cm^3): Costes et al. (1972), the same for every LRV soil type; Lunar Sourcebook Table 9.14, p. 529",
+    "lateral_shear_modulus_m": "= shear_modulus_m (assumption, no lunar source)",
+    "caveat": "Mixes in-situ Mohr-Coulomb strength (Table 9.12, from Apollo/Lunokhod penetrometer data) with LRV-era bevameter design moduli; Table 9.14's wheel-soil c_b, phi_b are lower (0.17 kPa, 35 deg). LRV performance was insensitive to the soil set (Carrier 2006 sec. 4)."
+  },
+  "curves": {
+    "compact-four": {
+      "wheel_radius_m": 0.17,
+      "wheel_width_m": 0.105,
+      "rigid": {
+        "slope": [
+          {
+            "slope_deg": -15,
+            "steady_v_x_m_s": 0.26097586127604483,
+            "steady_v_y_m_s": -1.9239725020838645e-10,
+            "steady_slip_ratio": -0.0010337347542726137,
+            "lateral_to_forward_ratio": 7.372223977637534e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": -10,
+            "steady_v_x_m_s": 0.2537882052176763,
+            "steady_v_y_m_s": -1.9239213898733943e-10,
+            "steady_slip_ratio": -0.000697631124644268,
+            "lateral_to_forward_ratio": 7.580814830315816e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": -5,
+            "steady_v_x_m_s": 0.24648914499526325,
+            "steady_v_y_m_s": 1.9259711859951e-10,
+            "steady_slip_ratio": -0.00033669036298533006,
+            "lateral_to_forward_ratio": 7.813614615897633e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 0,
+            "steady_v_x_m_s": 0.23913421486313807,
+            "steady_v_y_m_s": -1.924941744921726e-10,
+            "steady_slip_ratio": 4.8893205813313286e-05,
+            "lateral_to_forward_ratio": 8.049629142460496e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.2317793737683765,
+            "steady_v_y_m_s": 1.92552901550833e-10,
+            "steady_slip_ratio": 0.0004583582117662261,
+            "lateral_to_forward_ratio": 8.307594348031003e-10,
+            "status": "climbs"
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.2244805799698813,
+            "steady_v_y_m_s": 1.9269279465852997e-10,
+            "steady_slip_ratio": 0.0008905096062446075,
+            "lateral_to_forward_ratio": 8.583940521018953e-10,
+            "status": "climbs"
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.2172933656879722,
+            "steady_v_y_m_s": 1.9239779049907116e-10,
+            "steady_slip_ratio": 0.0013436898790125914,
+            "lateral_to_forward_ratio": 8.854287377339883e-10,
+            "status": "climbs"
+          },
+          {
+            "slope_deg": 20,
+            "steady_v_x_m_s": 0.21020438250048207,
+            "steady_v_y_m_s": -1.8695065625870304e-10,
+            "steady_slip_ratio": 0.0021380231193449807,
+            "lateral_to_forward_ratio": 8.893756354403044e-10,
+            "status": "climbs"
+          }
+        ],
+        "cross_slope": [
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.23914470275014807,
+            "steady_v_y_m_s": -9.505853978312814e-05,
+            "steady_slip_ratio": 4.8141618073246364e-05,
+            "lateral_to_forward_ratio": 0.0003974938131180047,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.23917566608154334,
+            "steady_v_y_m_s": -0.00018939249729433105,
+            "steady_slip_ratio": 4.59157299946901e-05,
+            "lateral_to_forward_ratio": 0.0007918552100102045,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.23921078300692813,
+            "steady_v_y_m_s": -0.000282252101155293,
+            "steady_slip_ratio": 4.310377747249787e-05,
+            "lateral_to_forward_ratio": 0.0011799305098512984,
+            "status": "drives"
+          }
+        ]
+      },
+      "default": {
+        "slope": [
+          {
+            "slope_deg": -15,
+            "steady_v_x_m_s": 0.33144359708618426,
+            "steady_v_y_m_s": -1.0679603682970097e-13,
+            "steady_slip_ratio": -0.2134246140511074,
+            "lateral_to_forward_ratio": 3.2221481352657153e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.25881904509837955,
+            "resistance_over_weight": -0.09697815751163633,
+            "mean_sinkage_m": 0.005925938604245277,
+            "mean_slip_angle_deg": -3.2068341599117525e-11
+          },
+          {
+            "slope_deg": -10,
+            "steady_v_x_m_s": 0.27789949852760765,
+            "steady_v_y_m_s": 3.314695900966601e-14,
+            "steady_slip_ratio": -0.08740135029682546,
+            "lateral_to_forward_ratio": 1.1927678597942147e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.17364817766666651,
+            "resistance_over_weight": -0.09889162247492357,
+            "mean_sinkage_m": 0.006022236903449084,
+            "mean_slip_angle_deg": 1.3201947438079978e-11
+          },
+          {
+            "slope_deg": -5,
+            "steady_v_x_m_s": 0.2430523640670492,
+            "steady_v_y_m_s": 6.861624516128464e-15,
+            "steady_slip_ratio": 0.013609951872389415,
+            "lateral_to_forward_ratio": 2.823105441688111e-14,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.08715574274753086,
+            "resistance_over_weight": -0.10005679973608063,
+            "mean_sinkage_m": 0.0060796476860718604,
+            "mean_slip_angle_deg": 1.5541618106570592e-11
+          },
+          {
+            "slope_deg": 0,
+            "steady_v_x_m_s": 0.2112919182953092,
+            "steady_v_y_m_s": 3.6990642170041385e-14,
+            "steady_slip_ratio": 0.11647278212824579,
+            "lateral_to_forward_ratio": 1.750688926887489e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -2.9136501167863284e-17,
+            "resistance_over_weight": -0.10044802271320713,
+            "mean_sinkage_m": 0.006098726739160195,
+            "mean_slip_angle_deg": -6.559820874087771e-12
+          },
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.17619123278368015,
+            "steady_v_y_m_s": -4.8694416565558874e-14,
+            "steady_slip_ratio": 0.24018127132168246,
+            "lateral_to_forward_ratio": 2.7637252884962633e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.08715574274753088,
+            "resistance_over_weight": -0.10005679973060587,
+            "mean_sinkage_m": 0.006079647686238779,
+            "mean_slip_angle_deg": -8.079853454178166e-12
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.13527802763194546,
+            "steady_v_y_m_s": -4.8723991636038196e-14,
+            "steady_slip_ratio": 0.39791097886051274,
+            "lateral_to_forward_ratio": 3.601766856669648e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.17364817766666682,
+            "resistance_over_weight": -0.09889162242648801,
+            "mean_sinkage_m": 0.006022236904945404,
+            "mean_slip_angle_deg": 4.1100910494249425e-13
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.08396972763884891,
+            "steady_v_y_m_s": -2.569449046564089e-14,
+            "steady_slip_ratio": 0.6140856500556606,
+            "lateral_to_forward_ratio": 3.0599706808806223e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.25881904510254883,
+            "resistance_over_weight": -0.09697815720053053,
+            "mean_sinkage_m": 0.005925938614076712,
+            "mean_slip_angle_deg": -2.2736624868410338e-11
+          },
+          {
+            "slope_deg": 20,
+            "steady_v_x_m_s": 0.035682401688423016,
+            "steady_v_y_m_s": -1.9900115746561322e-13,
+            "steady_slip_ratio": 0.8306128283298693,
+            "lateral_to_forward_ratio": 5.577011301068846e-12,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.34202014332592634,
+            "resistance_over_weight": -0.0673397611013525,
+            "mean_sinkage_m": 0.0057896967878729,
+            "mean_slip_angle_deg": -2.2467183565085447e-10
+          }
+        ],
+        "cross_slope": [
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.21132175281931462,
+            "steady_v_y_m_s": -0.021154797808835564,
+            "steady_slip_ratio": 0.11635867263156668,
+            "lateral_to_forward_ratio": 0.10010705252347327,
+            "status": "drives",
+            "drawbar_pull_over_weight": -3.4585148063676766e-05,
+            "resistance_over_weight": -0.1000788714107665,
+            "mean_sinkage_m": 0.006078974630856237,
+            "mean_slip_angle_deg": -5.716666006896874
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.21141327455614417,
+            "steady_v_y_m_s": -0.04694843522582889,
+            "steady_slip_ratio": 0.11600825966563194,
+            "lateral_to_forward_ratio": 0.22206947659457865,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.00013943745879918065,
+            "resistance_over_weight": -0.09898020576779189,
+            "mean_sinkage_m": 0.00601949841768032,
+            "mean_slip_angle_deg": -12.520467612824614
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.21157361253858994,
+            "steady_v_y_m_s": -0.08022718748162952,
+            "steady_slip_ratio": 0.11539314979396433,
+            "lateral_to_forward_ratio": 0.37919278552279995,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.0003189783027513536,
+            "resistance_over_weight": -0.09717867878311583,
+            "mean_sinkage_m": 0.005919591413762811,
+            "mean_slip_angle_deg": -20.766366020736314
+          }
+        ]
+      },
+      "lunar_regolith_firm": {
+        "slope": [
+          {
+            "slope_deg": -15,
+            "steady_v_x_m_s": 0.2847941123735252,
+            "steady_v_y_m_s": 1.2737877002305911e-13,
+            "steady_slip_ratio": -0.08458291399838024,
+            "lateral_to_forward_ratio": 4.4726616348021244e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.25881904510246895,
+            "resistance_over_weight": -0.09646638847413988,
+            "mean_sinkage_m": 0.005863559624117987,
+            "mean_slip_angle_deg": 1.6827709125440774e-11
+          },
+          {
+            "slope_deg": -10,
+            "steady_v_x_m_s": 0.26295589943420167,
+            "steady_v_y_m_s": -2.980186609746175e-14,
+            "steady_slip_ratio": -0.035538985118062576,
+            "lateral_to_forward_ratio": 1.1333408439052321e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.17364817766666643,
+            "resistance_over_weight": -0.09836975694379389,
+            "mean_sinkage_m": 0.00595884420937725,
+            "mean_slip_angle_deg": -1.9765188527726976e-15
+          },
+          {
+            "slope_deg": -5,
+            "steady_v_x_m_s": 0.24512107815271628,
+            "steady_v_y_m_s": -3.3858388594637576e-14,
+            "steady_slip_ratio": 0.0052144021470852415,
+            "lateral_to_forward_ratio": 1.3812924147446428e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.08715574274753081,
+            "resistance_over_weight": -0.0995287856698086,
+            "mean_sinkage_m": 0.00601565065259514,
+            "mean_slip_angle_deg": -1.0891852948881018e-12
+          },
+          {
+            "slope_deg": 0,
+            "steady_v_x_m_s": 0.22822430203040145,
+            "steady_v_y_m_s": -7.394063837864154e-16,
+            "steady_slip_ratio": 0.04566921323597012,
+            "lateral_to_forward_ratio": 3.2398231792507356e-15,
+            "status": "drives",
+            "drawbar_pull_over_weight": 7.76607858953844e-17,
+            "resistance_over_weight": -0.0999179441247666,
+            "mean_sinkage_m": 0.00603452887068585,
+            "mean_slip_angle_deg": 8.897172849714738e-12
+          },
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.21067834450880615,
+            "steady_v_y_m_s": -5.890297881153374e-14,
+            "steady_slip_ratio": 0.09145676573505906,
+            "lateral_to_forward_ratio": 2.7958724922044205e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.08715574274753106,
+            "resistance_over_weight": -0.09952878566276052,
+            "mean_sinkage_m": 0.0060156506528088955,
+            "mean_slip_angle_deg": -1.2400310827868262e-12
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.19192409224288956,
+            "steady_v_y_m_s": -1.2116543846548873e-14,
+            "steady_slip_ratio": 0.14579333976902556,
+            "lateral_to_forward_ratio": 6.313195860379414e-14,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.1736481776666667,
+            "resistance_over_weight": -0.0983697568958643,
+            "mean_sinkage_m": 0.005958844210850125,
+            "mean_slip_angle_deg": 2.5695176322652263e-12
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.1711518631141489,
+            "steady_v_y_m_s": -6.655279353007972e-14,
+            "steady_slip_ratio": 0.2134074049701881,
+            "lateral_to_forward_ratio": 3.888522877819487e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.25881904510246934,
+            "resistance_over_weight": -0.0964663882647615,
+            "mean_sinkage_m": 0.005863559630699758,
+            "mean_slip_angle_deg": -2.39558949370649e-11
+          },
+          {
+            "slope_deg": 20,
+            "steady_v_x_m_s": 0.14711719457238193,
+            "steady_v_y_m_s": -3.0859218095918144e-13,
+            "steady_slip_ratio": 0.30162295260062655,
+            "lateral_to_forward_ratio": 2.097594246927768e-12,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.34202014332592634,
+            "resistance_over_weight": -0.09386195111197071,
+            "mean_sinkage_m": 0.0057287520255435926,
+            "mean_slip_angle_deg": -1.281816449362087e-10
+          }
+        ],
+        "cross_slope": [
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.2282386661643462,
+            "steady_v_y_m_s": -0.009046794570142049,
+            "steady_slip_ratio": 0.045615493000050245,
+            "lateral_to_forward_ratio": 0.039637431825980736,
+            "status": "drives",
+            "drawbar_pull_over_weight": -1.9083817582985772e-05,
+            "resistance_over_weight": -0.09955074091309295,
+            "mean_sinkage_m": 0.006014984680920864,
+            "mean_slip_angle_deg": -2.2698693043465177
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.22828277930305496,
+            "steady_v_y_m_s": -0.019440850167985035,
+            "steady_slip_ratio": 0.0454503433972206,
+            "lateral_to_forward_ratio": 0.0851612645830656,
+            "status": "drives",
+            "drawbar_pull_over_weight": -7.716237297929887e-05,
+            "resistance_over_weight": -0.09845787317817294,
+            "mean_sinkage_m": 0.005956134537671907,
+            "mean_slip_angle_deg": -4.867636301162062
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.22836006408607562,
+            "steady_v_y_m_s": -0.031792126006784216,
+            "steady_slip_ratio": 0.04516044752054905,
+            "lateral_to_forward_ratio": 0.1392192900891849,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.00017718463751395996,
+            "resistance_over_weight": -0.09666585322581572,
+            "mean_sinkage_m": 0.0058572791962174155,
+            "mean_slip_angle_deg": -7.925734206598918
+          }
+        ]
+      }
+    },
+    "survey-six": {
+      "wheel_radius_m": 0.11,
+      "wheel_width_m": 0.09,
+      "rigid": {
+        "slope": [
+          {
+            "slope_deg": -15,
+            "steady_v_x_m_s": 0.2173674696171579,
+            "steady_v_y_m_s": 1.343712297944713e-10,
+            "steady_slip_ratio": -0.0007546876304402505,
+            "lateral_to_forward_ratio": 6.181754336614163e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": -10,
+            "steady_v_x_m_s": 0.21450895953483165,
+            "steady_v_y_m_s": 1.5557569456132146e-10,
+            "steady_slip_ratio": -0.0004905869328176598,
+            "lateral_to_forward_ratio": 7.252643194889923e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": -5,
+            "steady_v_x_m_s": 0.211608739375061,
+            "steady_v_y_m_s": 1.5561006417131118e-10,
+            "steady_slip_ratio": -0.00022754572494275026,
+            "lateral_to_forward_ratio": 7.353669070137208e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 0,
+            "steady_v_x_m_s": 0.20868635468152755,
+            "steady_v_y_m_s": 1.5730570008841746e-10,
+            "steady_slip_ratio": 4.455048434684936e-05,
+            "lateral_to_forward_ratio": 7.537900613026608e-10,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.20576404075387028,
+            "steady_v_y_m_s": -1.5561744818009102e-10,
+            "steady_slip_ratio": 0.00032393065122540926,
+            "lateral_to_forward_ratio": 7.562907863295543e-10,
+            "status": "climbs"
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.202864032351949,
+            "steady_v_y_m_s": -1.5563312102238324e-10,
+            "steady_slip_ratio": 0.0006086467609960479,
+            "lateral_to_forward_ratio": 7.671794709886038e-10,
+            "status": "climbs"
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.20000588356614596,
+            "steady_v_y_m_s": -7.408298391031683e-11,
+            "steady_slip_ratio": 0.0009091240637788988,
+            "lateral_to_forward_ratio": 3.7040402306873187e-10,
+            "status": "climbs"
+          },
+          {
+            "slope_deg": 20,
+            "steady_v_x_m_s": 0.1971667248471042,
+            "steady_v_y_m_s": 1.2332998259315398e-10,
+            "steady_slip_ratio": 0.0014492370764821248,
+            "lateral_to_forward_ratio": 6.255111388029192e-10,
+            "status": "climbs"
+          }
+        ],
+        "cross_slope": [
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.20868917244317864,
+            "steady_v_y_m_s": -5.6087813045268996e-05,
+            "steady_slip_ratio": 4.4118319563195445e-05,
+            "lateral_to_forward_ratio": 0.00026876244890252005,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.20869592210625446,
+            "steady_v_y_m_s": -0.00011172435336984142,
+            "steady_slip_ratio": 4.298393160361361e-05,
+            "lateral_to_forward_ratio": 0.0005353451674679039,
+            "status": "drives"
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.20871212205685663,
+            "steady_v_y_m_s": -0.00016665062448275442,
+            "steady_slip_ratio": 4.0622336876817185e-05,
+            "lateral_to_forward_ratio": 0.0007984712284098,
+            "status": "drives"
+          }
+        ]
+      },
+      "default": {
+        "slope": [
+          {
+            "slope_deg": -15,
+            "steady_v_x_m_s": 0.28971722895214125,
+            "steady_v_y_m_s": -7.82542862820709e-13,
+            "steady_slip_ratio": -0.25029254840209947,
+            "lateral_to_forward_ratio": 2.701057391895662e-12,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.25881904509398856,
+            "resistance_over_weight": -0.1117725433941112,
+            "mean_sinkage_m": 0.0050065023216882805,
+            "mean_slip_angle_deg": -1.5576769617895384e-10
+          },
+          {
+            "slope_deg": -10,
+            "steady_v_x_m_s": 0.23595383100281322,
+            "steady_v_y_m_s": -1.2367126022586417e-13,
+            "steady_slip_ratio": -0.09133256872991055,
+            "lateral_to_forward_ratio": 5.24133300570948e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.1736481776666664,
+            "resistance_over_weight": -0.11397194720145559,
+            "mean_sinkage_m": 0.0050898831239320754,
+            "mean_slip_angle_deg": -2.944959720402714e-11
+          },
+          {
+            "slope_deg": -5,
+            "steady_v_x_m_s": 0.20313661169253772,
+            "steady_v_y_m_s": 4.329642376682514e-14,
+            "steady_slip_ratio": 0.03981791537243897,
+            "lateral_to_forward_ratio": 2.1313944052762618e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.08715574274753086,
+            "resistance_over_weight": -0.11531279080906001,
+            "mean_sinkage_m": 0.0051394579977287755,
+            "mean_slip_angle_deg": 1.356044484506722e-11
+          },
+          {
+            "slope_deg": 0,
+            "steady_v_x_m_s": 0.17098987333896706,
+            "steady_v_y_m_s": -1.2795732398754824e-14,
+            "steady_slip_ratio": 0.18067352358411623,
+            "lateral_to_forward_ratio": 7.483327608172917e-14,
+            "status": "drives",
+            "drawbar_pull_over_weight": -2.118155267603322e-17,
+            "resistance_over_weight": -0.11576322790047554,
+            "mean_sinkage_m": 0.005155912949257814,
+            "mean_slip_angle_deg": -4.3999814919016026e-12
+          },
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.13371119358987388,
+            "steady_v_y_m_s": 3.225844784555277e-14,
+            "steady_slip_ratio": 0.3503829479510064,
+            "lateral_to_forward_ratio": 2.412546547486339e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.08715574274753103,
+            "resistance_over_weight": -0.11531279079659829,
+            "mean_sinkage_m": 0.005139457998036544,
+            "mean_slip_angle_deg": 1.2119678241293348e-11
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.08798887885528366,
+            "steady_v_y_m_s": -3.737615528283063e-14,
+            "steady_slip_ratio": 0.5665310716985881,
+            "lateral_to_forward_ratio": 4.247827199196802e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.17364817766667015,
+            "resistance_over_weight": -0.11397194706630437,
+            "mean_sinkage_m": 0.005089883127329483,
+            "mean_slip_angle_deg": -2.9875193386068135e-11
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.04159571254571664,
+            "steady_v_y_m_s": -2.6937182908147144e-13,
+            "steady_slip_ratio": 0.792216894501542,
+            "lateral_to_forward_ratio": 6.475951789151651e-12,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.25881904510246906,
+            "resistance_over_weight": -0.09298517124906656,
+            "mean_sinkage_m": 0.005006502336485042,
+            "mean_slip_angle_deg": -3.690717136310917e-10
+          },
+          {
+            "slope_deg": 20,
+            "steady_v_x_m_s": 0.015036949320390468,
+            "steady_v_y_m_s": 6.455510004625931e-13,
+            "steady_slip_ratio": 0.9238455358113643,
+            "lateral_to_forward_ratio": 4.2930981990290424e-11,
+            "status": "stalled",
+            "drawbar_pull_over_weight": 0.34202014332592656,
+            "resistance_over_weight": -0.032711193698748836,
+            "mean_sinkage_m": 0.004887953222585841,
+            "mean_slip_angle_deg": 7.46291432996617e-10
+          }
+        ],
+        "cross_slope": [
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.17103482735045214,
+            "steady_v_y_m_s": -0.022702265627171904,
+            "steady_slip_ratio": 0.1804655832292042,
+            "lateral_to_forward_ratio": 0.13273475337660162,
+            "status": "drives",
+            "drawbar_pull_over_weight": -5.7826539658174835e-05,
+            "resistance_over_weight": -0.11528796444991032,
+            "mean_sinkage_m": 0.0051403287978076745,
+            "mean_slip_angle_deg": -7.56094368370473
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.17117255562619507,
+            "steady_v_y_m_s": -0.05040049652765961,
+            "steady_slip_ratio": 0.17982828184258415,
+            "lateral_to_forward_ratio": 0.2944426245392031,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.00023309080402602865,
+            "resistance_over_weight": -0.1138716850318786,
+            "mean_sinkage_m": 0.005093463604197339,
+            "mean_slip_angle_deg": -16.406676194083254
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.17141280644468226,
+            "steady_v_y_m_s": -0.0861800791930178,
+            "steady_slip_ratio": 0.17871583937963248,
+            "lateral_to_forward_ratio": 0.5027633639545452,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.0005324084038037841,
+            "resistance_over_weight": -0.1115430547681471,
+            "mean_sinkage_m": 0.0050149576645386225,
+            "mean_slip_angle_deg": -26.6915743952449
+          }
+        ]
+      },
+      "lunar_regolith_firm": {
+        "slope": [
+          {
+            "slope_deg": -15,
+            "steady_v_x_m_s": 0.24086298767144984,
+            "steady_v_y_m_s": -4.659067588104454e-14,
+            "steady_slip_ratio": -0.09822936766113514,
+            "lateral_to_forward_ratio": 1.9343227588207427e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.25881904510246867,
+            "resistance_over_weight": -0.1110874049115895,
+            "mean_sinkage_m": 0.004945313223359772,
+            "mean_slip_angle_deg": -1.579105456158364e-11
+          },
+          {
+            "slope_deg": -10,
+            "steady_v_x_m_s": 0.22272545231072263,
+            "steady_v_y_m_s": 9.368320453310461e-15,
+            "steady_slip_ratio": -0.03736389198555215,
+            "lateral_to_forward_ratio": 4.2062190720083426e-14,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.17364817766666646,
+            "resistance_over_weight": -0.1132733273946117,
+            "mean_sinkage_m": 0.005027674939083663,
+            "mean_slip_angle_deg": 3.689827137141242e-12
+          },
+          {
+            "slope_deg": -5,
+            "steady_v_x_m_s": 0.20836217628934225,
+            "steady_v_y_m_s": -5.640229201453033e-15,
+            "steady_slip_ratio": 0.015117821395830292,
+            "lateral_to_forward_ratio": 2.7069352518283958e-14,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.08715574274753086,
+            "resistance_over_weight": -0.11460595208313017,
+            "mean_sinkage_m": 0.005076643909346739,
+            "mean_slip_angle_deg": 8.846184522838251e-13
+          },
+          {
+            "slope_deg": 0,
+            "steady_v_x_m_s": 0.19419158025784589,
+            "steady_v_y_m_s": -2.310390075272489e-14,
+            "steady_slip_ratio": 0.0694986779311552,
+            "lateral_to_forward_ratio": 1.1897478110043561e-13,
+            "status": "drives",
+            "drawbar_pull_over_weight": 9.061491078902169e-18,
+            "resistance_over_weight": -0.1150536281140453,
+            "mean_sinkage_m": 0.0050928977494664645,
+            "mean_slip_angle_deg": -5.617740554844833e-12
+          },
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.17888358038109367,
+            "steady_v_y_m_s": -2.6158312663615656e-14,
+            "steady_slip_ratio": 0.1309192511955017,
+            "lateral_to_forward_ratio": 1.4623093191609858e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.08715574274753099,
+            "resistance_over_weight": -0.11460595206693738,
+            "mean_sinkage_m": 0.005076643909744202,
+            "mean_slip_angle_deg": -6.658570870530818e-12
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.1618113726038699,
+            "steady_v_y_m_s": -1.6993399048922114e-14,
+            "steady_slip_ratio": 0.20285150174986857,
+            "lateral_to_forward_ratio": 1.0501980655292764e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.17364817766666701,
+            "resistance_over_weight": -0.11327332725720295,
+            "mean_sinkage_m": 0.005027674942516647,
+            "mean_slip_angle_deg": 3.1726468008684847e-12
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.14204291754521547,
+            "steady_v_y_m_s": -1.4086929174053261e-14,
+            "steady_slip_ratio": 0.2904528571724551,
+            "lateral_to_forward_ratio": 9.917375267632807e-14,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.25881904510246945,
+            "resistance_over_weight": -0.11108740436544175,
+            "mean_sinkage_m": 0.004945313237435224,
+            "mean_slip_angle_deg": 2.054577095124634e-12
+          },
+          {
+            "slope_deg": 20,
+            "steady_v_x_m_s": 0.1180371827116724,
+            "steady_v_y_m_s": 2.869792399209444e-14,
+            "steady_slip_ratio": 0.40220196349193194,
+            "lateral_to_forward_ratio": 2.4312613477224726e-13,
+            "status": "climbs",
+            "drawbar_pull_over_weight": 0.34202014332592595,
+            "resistance_over_weight": -0.10810265068744752,
+            "mean_sinkage_m": 0.004828213062761152,
+            "mean_slip_angle_deg": -3.1253543161610075e-11
+          }
+        ],
+        "cross_slope": [
+          {
+            "slope_deg": 5,
+            "steady_v_x_m_s": 0.19420986021193143,
+            "steady_v_y_m_s": -0.010082951868633182,
+            "steady_slip_ratio": 0.0694153507965481,
+            "lateral_to_forward_ratio": 0.05191781641586151,
+            "status": "drives",
+            "drawbar_pull_over_weight": -2.9093727576052582e-05,
+            "resistance_over_weight": -0.11458127789866264,
+            "mean_sinkage_m": 0.005077504066763523,
+            "mean_slip_angle_deg": -2.97200337390424
+          },
+          {
+            "slope_deg": 10,
+            "steady_v_x_m_s": 0.19426582439506024,
+            "steady_v_y_m_s": -0.021653746456999932,
+            "steady_slip_ratio": 0.06916016458352371,
+            "lateral_to_forward_ratio": 0.11146451788125498,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.00011758824388881775,
+            "resistance_over_weight": -0.11317367976500678,
+            "mean_sinkage_m": 0.00503121166152776,
+            "mean_slip_angle_deg": -6.360192750498621
+          },
+          {
+            "slope_deg": 15,
+            "steady_v_x_m_s": 0.19436312119969615,
+            "steady_v_y_m_s": -0.03539104807836032,
+            "steady_slip_ratio": 0.06871624151725186,
+            "lateral_to_forward_ratio": 0.1820872594549364,
+            "status": "drives",
+            "drawbar_pull_over_weight": -0.000269499495529249,
+            "resistance_over_weight": -0.11085932272411922,
+            "mean_sinkage_m": 0.004953665242177809,
+            "mean_slip_angle_deg": -10.319769431324461
+          }
+        ]
+      }
+    }
+  },
+  "flat_slip_attribution_compact_four": {
+    "default": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.2112919182953092,
+      "steady_v_y_m_s": 3.6990642170041385e-14,
+      "steady_slip_ratio": 0.11647278212824579,
+      "lateral_to_forward_ratio": 1.750688926887489e-13,
+      "status": "drives",
+      "drawbar_pull_over_weight": -2.9136501167863284e-17,
+      "resistance_over_weight": -0.10044802271320713,
+      "mean_sinkage_m": 0.006098726739160195,
+      "mean_slip_angle_deg": -6.559820874087771e-12,
+      "spec": {
+        "cohesion_pa": 170.0,
+        "friction_angle_deg": 35.0,
+        "shear_modulus_m": 0.018,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 1400.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "lunar-soil-simulant-wong2008"
+      }
+    },
+    "default+c_phi_table9.12": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.21988119213502197,
+      "steady_v_y_m_s": 6.069750585714995e-15,
+      "steady_slip_ratio": 0.0805563245544468,
+      "lateral_to_forward_ratio": 2.7604682905247102e-14,
+      "status": "drives",
+      "drawbar_pull_over_weight": 9.841236193590892e-18,
+      "resistance_over_weight": -0.10044802271320713,
+      "mean_sinkage_m": 0.006098726739160195,
+      "mean_slip_angle_deg": -1.574100622050454e-11,
+      "spec": {
+        "cohesion_pa": 520.0,
+        "friction_angle_deg": 42.0,
+        "shear_modulus_m": 0.018,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 1400.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "a"
+      }
+    },
+    "default+K_1.02cm": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.22336198027244308,
+      "steady_v_y_m_s": -3.86329596776141e-14,
+      "steady_slip_ratio": 0.06600124320600435,
+      "lateral_to_forward_ratio": 1.7296121582774298e-13,
+      "status": "drives",
+      "drawbar_pull_over_weight": 4.8647642841368345e-17,
+      "resistance_over_weight": -0.10044802271320713,
+      "mean_sinkage_m": 0.006098726739160195,
+      "mean_slip_angle_deg": 3.520590026915925e-12,
+      "spec": {
+        "cohesion_pa": 170.0,
+        "friction_angle_deg": 35.0,
+        "shear_modulus_m": 0.0102,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 1400.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "b"
+      }
+    },
+    "default+k_c_2.8kN": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.2112962331561324,
+      "steady_v_y_m_s": -6.343172243603886e-14,
+      "steady_slip_ratio": 0.11645473933224391,
+      "lateral_to_forward_ratio": 3.0020280763437685e-13,
+      "status": "drives",
+      "drawbar_pull_over_weight": -5.871503557701252e-17,
+      "resistance_over_weight": -0.0999179441247666,
+      "mean_sinkage_m": 0.006034528870685851,
+      "mean_slip_angle_deg": -3.5454718692139254e-12,
+      "spec": {
+        "cohesion_pa": 170.0,
+        "friction_angle_deg": 35.0,
+        "shear_modulus_m": 0.018,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 2800.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "c"
+      }
+    },
+    "lunar_regolith_firm": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.22822430203040145,
+      "steady_v_y_m_s": -7.394063837864154e-16,
+      "steady_slip_ratio": 0.04566921323597012,
+      "lateral_to_forward_ratio": 3.2398231792507356e-15,
+      "status": "drives",
+      "drawbar_pull_over_weight": 7.76607858953844e-17,
+      "resistance_over_weight": -0.0999179441247666,
+      "mean_sinkage_m": 0.00603452887068585,
+      "mean_slip_angle_deg": 8.897172849714738e-12,
+      "spec": {
+        "cohesion_pa": 520.0,
+        "friction_angle_deg": 42.0,
+        "shear_modulus_m": 0.0102,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 2800.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "lunar-regolith-firm-lit"
+      }
+    },
+    "lrv_type_c1_costes1972": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.22640482240360837,
+      "steady_v_y_m_s": 1.952926920662723e-15,
+      "steady_slip_ratio": 0.05327745393729235,
+      "lateral_to_forward_ratio": 8.625818566626069e-15,
+      "status": "drives",
+      "drawbar_pull_over_weight": 1.1324274851176594e-16,
+      "resistance_over_weight": -0.0999179441247666,
+      "mean_sinkage_m": 0.00603452887068585,
+      "mean_slip_angle_deg": 8.691205502791708e-12,
+      "spec": {
+        "cohesion_pa": 350.0,
+        "friction_angle_deg": 39.0,
+        "shear_modulus_m": 0.0102,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 2800.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "lrv-type-c1"
+      }
+    },
+    "firm_with_K_1.78cm": {
+      "slope_deg": 0,
+      "steady_v_x_m_s": 0.22008663522980387,
+      "steady_v_y_m_s": 9.444516376607931e-15,
+      "steady_slip_ratio": 0.07969725447061177,
+      "lateral_to_forward_ratio": 4.291272101436973e-14,
+      "status": "drives",
+      "drawbar_pull_over_weight": -3.4245583049703124e-17,
+      "resistance_over_weight": -0.0999179441247666,
+      "mean_sinkage_m": 0.006034528870685851,
+      "mean_slip_angle_deg": -8.436731722790563e-12,
+      "spec": {
+        "cohesion_pa": 520.0,
+        "friction_angle_deg": 42.0,
+        "shear_modulus_m": 0.0178,
+        "lateral_shear_modulus_m": null,
+        "sinkage_exponent": 1.0,
+        "k_c_n_per_m_n1": 2800.0,
+        "k_phi_n_per_m_n2": 820000.0,
+        "contact_length_m": null,
+        "max_sinkage_fraction": 0.5,
+        "slip_velocity_floor_m_s": 0.05,
+        "max_load_factor": 4.0,
+        "name": "firm-K1.78"
+      }
+    }
+  },
+  "fixture_route": {
+    "compact-four": {
+      "rigid": {
+        "passed": true,
+        "checks": {
+          "source_post_alignment": true,
+          "source_interior_alignment": true,
+          "seam_crossed": true,
+          "arrived_in_corridor": true,
+          "chassis_clear": true,
+          "all_wheels_contacted": true,
+          "braked": true
+        },
+        "drive_end_east_m": 3.9004304871976814,
+        "max_cross_track_m": 0.09139888337913049,
+        "stop_speed_m_s": 0.002393005238520159,
+        "simulated_s": 18.37000000000017,
+        "route_engine": "run() body on MuJoCo 4.0.1; version gate (3.3.7) lifted by harness"
+      },
+      "default": {
+        "passed": false,
+        "checks": {
+          "source_post_alignment": true,
+          "source_interior_alignment": true,
+          "seam_crossed": true,
+          "arrived_in_corridor": false,
+          "chassis_clear": true,
+          "all_wheels_contacted": true,
+          "braked": true
+        },
+        "drive_end_east_m": 3.043585262851886,
+        "max_cross_track_m": 0.2500189369854541,
+        "stop_speed_m_s": 0.020466643510073164,
+        "simulated_s": 17.932499999999948,
+        "route_engine": "run() body on MuJoCo 4.0.1; version gate (3.3.7) lifted by harness",
+        "drive_mean_slip": 0.23400115902953605,
+        "last_logged_t_enu": [
+          16.402499999999165,
+          3.0410367404839542,
+          0.748477113692184,
+          0.18358650113440497
+        ]
+      },
+      "lunar_regolith_firm": {
+        "passed": true,
+        "checks": {
+          "source_post_alignment": true,
+          "source_interior_alignment": true,
+          "seam_crossed": true,
+          "arrived_in_corridor": true,
+          "chassis_clear": true,
+          "all_wheels_contacted": true,
+          "braked": true
+        },
+        "drive_end_east_m": 3.9003238477122504,
+        "max_cross_track_m": 0.03597663116462446,
+        "stop_speed_m_s": 0.014443173259292202,
+        "simulated_s": 23.19750000000264,
+        "route_engine": "run() body on MuJoCo 4.0.1; version gate (3.3.7) lifted by harness",
+        "drive_mean_slip": 0.17328366189348027,
+        "last_logged_t_enu": [
+          21.602500000001825,
+          3.8824685080185137,
+          0.47939874139279604,
+          0.2289680759588803
+        ]
+      },
+      "batch_20hz_lunar_regolith_firm": {
+        "rover": "compact-four",
+        "worlds": 2,
+        "final_east_m": [
+          3.292197200439191,
+          3.292197200439191
+        ],
+        "crossed_seam": true,
+        "terminal_speed_m_s": [
+          0.005820181667066601,
+          0.005820181667066601
+        ],
+        "rows_identical": true,
+        "finite": true,
+        "wall_s": 1.5170429999998305
+      }
+    },
+    "survey-six": {
+      "rigid": {
+        "passed": false,
+        "checks": {
+          "source_post_alignment": true,
+          "source_interior_alignment": true,
+          "seam_crossed": true,
+          "arrived_in_corridor": true,
+          "chassis_clear": false,
+          "all_wheels_contacted": true,
+          "braked": true
+        },
+        "drive_end_east_m": 3.9000705056080447,
+        "max_cross_track_m": 0.050580324068252636,
+        "stop_speed_m_s": 0.001257721682077828,
+        "simulated_s": 23.640000000002868,
+        "route_engine": "run() body on MuJoCo 4.0.1; version gate (3.3.7) lifted by harness"
+      },
+      "default": {
+        "passed": false,
+        "checks": {
+          "source_post_alignment": true,
+          "source_interior_alignment": true,
+          "seam_crossed": true,
+          "arrived_in_corridor": false,
+          "chassis_clear": true,
+          "all_wheels_contacted": true,
+          "braked": true
+        },
+        "drive_end_east_m": 3.014771743234375,
+        "max_cross_track_m": 0.25005568965323177,
+        "stop_speed_m_s": 0.012480094287650512,
+        "simulated_s": 21.762500000001907,
+        "route_engine": "run() body on MuJoCo 4.0.1; version gate (3.3.7) lifted by harness",
+        "drive_mean_slip": 0.1931091312138498,
+        "last_logged_t_enu": [
+          20.20250000000111,
+          3.0116481088706957,
+          0.7479826866633255,
+          0.10642033037365245
+        ]
+      },
+      "lunar_regolith_firm": {
+        "passed": false,
+        "checks": {
+          "source_post_alignment": true,
+          "source_interior_alignment": true,
+          "seam_crossed": true,
+          "arrived_in_corridor": false,
+          "chassis_clear": false,
+          "all_wheels_contacted": true,
+          "braked": true
+        },
+        "drive_end_east_m": 3.6388488167470974,
+        "max_cross_track_m": 0.15299202755230612,
+        "stop_speed_m_s": 0.00012877075870062644,
+        "simulated_s": 27.000000000004587,
+        "route_engine": "run() body on MuJoCo 4.0.1; version gate (3.3.7) lifted by harness",
+        "drive_mean_slip": 0.1436136580109834,
+        "last_logged_t_enu": [
+          25.40250000000377,
+          3.6388064143485312,
+          0.6295185940920351,
+          0.11933890382989298
+        ]
+      },
+      "batch_20hz_lunar_regolith_firm": {
+        "rover": "survey-six",
+        "worlds": 2,
+        "final_east_m": [
+          2.8479250360372297,
+          2.8479250360372297
+        ],
+        "crossed_seam": true,
+        "terminal_speed_m_s": [
+          0.016187319625203166,
+          0.016187319625203166
+        ],
+        "rows_identical": true,
+        "finite": true,
+        "wall_s": 1.6578200999938417
+      }
+    }
+  }
+}

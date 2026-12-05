@@ -23,6 +23,15 @@ As a sensitivity case we report the softer Sourcebook Table 9.14 set (after Cost
 
 **Source caveat:** the Costes et al. (1972) ranges and the Boeing soil types were taken from Carrier (2006), which tabulates them. They were not read in the original NASA TR R-401. Tables 9.12 and 9.14 were read from the *Lunar Sourcebook* directly.
 
+**Limitation.** On non-planar heightfields the soil model overstates slip, through two mechanisms. Both were measured on synthetic 0.10 m-post heightfields at 0.1 m/s with compact-four (`codex/aditya-slip-hfield` @ 1b8afdd, `benchmarks/soil/hfield-load-sharing.json`).
+
+- **Three-wheel rocking.** The suspension-less four-wheel chassis rocks onto three wheels on warped ground. The unloaded wheel provides no traction, and the overloaded wheels sink further. An opt-in idealized load-equalizing suspension for the soil forces (`load_sharing="mean"`) removes this: slip on a warped 5 m sinusoid falls from up to 7.7% to 5.0%. The planar reference at the p95 local slope is 8.2%, and the plane and 2° tilts are unchanged within 0.02 points.
+- **Wheel-scale roughness, not fixed.** On a random field with about 1 cm bumps at about 0.3 m correlation length (RMS slope 1.5°), slip stays at 16–17% with load sharing (20–21% without), against a 7% planar reference. The bumps are about the size of the 6 mm static sinkage. Wheels repeatedly unload and strike them, because the model has no terrain deformation.
+
+For this reason the soil model was not used for policy training. Two possible future fixes:
+- smooth the heightfield the wheel contacts see at the sinkage or contact-patch scale;
+- treat the heightfield as the soil surface with compliant, sinkage-consistent contact, so sub-sinkage roughness is absorbed.
+
 **References**
 
 - Bekker, M. G. (1969). *Introduction to Terrain-Vehicle Systems*. University of Michigan Press.

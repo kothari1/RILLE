@@ -280,11 +280,14 @@ def _surface_check(mj, model, data, bundle, terrain):
     }
 
 
-def run(bundle: Path | TerrainBundle, rover_id: str, *, soil=None) -> dict:
+def run(
+    bundle: Path | TerrainBundle, rover_id: str, *, soil=None, soil_backend: str = "scalar"
+) -> dict:
     """Run one CPU settle, seam traversal and stop.
 
     Wheel contacts are rigid MuJoCo friction by default. Pass a
     :class:`rille.soil.SoilSpec` to use the opt-in wheel-soil slip model instead.
+    ``soil_backend="native"`` selects the bit-identical C soil backend.
     """
     import mujoco as mj
 
@@ -302,7 +305,13 @@ def run(bundle: Path | TerrainBundle, rover_id: str, *, soil=None) -> dict:
     if soil is not None:
         from .soil import SoilModel
 
-        soil_model = SoilModel(model, soil, radius=p["wheel_radius_m"], width=p["wheel_width_m"])
+        soil_model = SoilModel(
+            model,
+            soil,
+            radius=p["wheel_radius_m"],
+            width=p["wheel_width_m"],
+            backend=soil_backend,
+        )
         slip_log = []
     terrain = model.geom("terrain").id
     chassis = model.geom("chassis").id

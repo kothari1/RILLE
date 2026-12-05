@@ -42,4 +42,4 @@ Changelog = "https://github.com/leoask2002/RILLE/blob/main/CHANGELOG.md"
 where = ["src"]
 
 [tool.setuptools.package-data]
-rille = ["data/*.json", "data/LICENSE.txt"]
+rille = ["data/*.json", "data/LICENSE.txt", "_soil_native.c"]

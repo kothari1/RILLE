@@ -1,0 +1,61 @@
+{
+  "schema": "rille.soil-native-scaling/1.0",
+  "mujoco": "4.0.1",
+  "numpy": "2.2.6",
+  "python": "3.12.12",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "logical_cpus": 24,
+  "rover": "compact-four",
+  "soil_spec": {
+    "cohesion_pa": 520.0,
+    "friction_angle_deg": 42.0,
+    "shear_modulus_m": 0.0102,
+    "lateral_shear_modulus_m": null,
+    "sinkage_exponent": 1.0,
+    "k_c_n_per_m_n1": 2800.0,
+    "k_phi_n_per_m_n2": 820000.0,
+    "contact_length_m": null,
+    "max_sinkage_fraction": 0.5,
+    "slip_velocity_floor_m_s": 0.05,
+    "max_load_factor": 4.0,
+    "name": "lunar-regolith-firm-lit"
+  },
+  "method": "windows/s = worlds x windows / wall; 64 worlds, best of 3 x 200 windows (20 x 2.5 ms steps each) at the drive target from a 175-window staged checkpoint; threads = Batch(model, worlds, threads); processes = 8 spawned processes, each a 1-thread Batch of 8 worlds started together at a barrier, aggregate over the slowest process.",
+  "parity": {
+    "rover": "compact-four",
+    "soil": "lunar_regolith_firm",
+    "worlds": 4,
+    "windows": 200,
+    "native_threads": 2,
+    "max_abs_observation_delta": 0.0,
+    "max_abs_terminal_state_delta": 0.0,
+    "bit_identical": true,
+    "final_east_m": [
+      2.3794213203982073,
+      2.540577837923687,
+      2.540577837923687,
+      2.540577837923687
+    ]
+  },
+  "windows_per_s": {
+    "rigid": {
+      "threads_1": 610.3217820038924,
+      "threads_4": 2422.2009400717925,
+      "threads_8": 4382.7403303224755,
+      "processes_8": 5094.1599754192885
+    },
+    "scalar": {
+      "threads_1": 367.9497761431868,
+      "threads_4": 370.6456702303859,
+      "threads_8": 359.05235043883135,
+      "processes_8": 2683.76273852137
+    },
+    "native": {
+      "threads_1": 691.8122811262132,
+      "threads_4": 2359.389031043227,
+      "threads_8": 4563.180459741488,
+      "processes_8": 5061.683934473423
+    }
+  }
+}

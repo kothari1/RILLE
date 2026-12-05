@@ -44,6 +44,8 @@ SETTLE_S = 1.5
 # Sensitivity case, not a calibrated preset: cohesion and friction angle near the
 # Lunar Sourcebook (Carrier et al. 1991, ch. 9) typical intercrater values for the
 # top ~15 cm; Bekker moduli and K unchanged from the LSS defaults.
+# SoilModel backend for every soil-on run here ("scalar" reference or "native" C).
+SOIL_BACKEND = "scalar"
 FIRM = SoilSpec(cohesion_pa=520.0, friction_angle_deg=42.0, name="firmer-c520-phi42-sensitivity")
 
 
@@ -55,11 +57,13 @@ def route_run(bundle, rover, soil=None):
     gains and pass checks are untouched) and labels the result.
     """
     if mj.__version__ == portable_mujoco.PINNED_VERSION:
-        return run(bundle, rover, soil=soil) | {"route_engine": "run() on its pinned MuJoCo"}
+        return run(bundle, rover, soil=soil, soil_backend=SOIL_BACKEND) | {
+            "route_engine": "run() on its pinned MuJoCo"
+        }
     pinned = portable_mujoco.PINNED_VERSION
     portable_mujoco.PINNED_VERSION = mj.__version__
     try:
-        receipt = run(bundle, rover, soil=soil)
+        receipt = run(bundle, rover, soil=soil, soil_backend=SOIL_BACKEND)
     finally:
         portable_mujoco.PINNED_VERSION = pinned
     return receipt | {
@@ -96,7 +100,13 @@ def planar_model(bundle, p, soil, slope_deg, *, cross=False, timestep=TIMESTEP_S
 def drive(bundle, p, soil, slope_deg, *, cross=False, drive_s=20.0, timestep=TIMESTEP_S):
     model, data = planar_model(bundle, p, soil, slope_deg, cross=cross, timestep=timestep)
     soil_model = (
-        SoilModel(model, soil, radius=p["wheel_radius_m"], width=p["wheel_width_m"])
+        SoilModel(
+            model,
+            soil,
+            radius=p["wheel_radius_m"],
+            width=p["wheel_width_m"],
+            backend=SOIL_BACKEND,
+        )
         if soil
         else None
     )
@@ -188,7 +198,9 @@ def batch_route(soil, rover):
 
     model, bundle, target, _, _ = load_model(FIXTURE, rover, soil=soil)
     p = _parameters(bundle, rover)
-    soil_model = SoilModel(model, soil, radius=p["wheel_radius_m"], width=p["wheel_width_m"])
+    soil_model = SoilModel(
+        model, soil, radius=p["wheel_radius_m"], width=p["wheel_width_m"], backend=SOIL_BACKEND
+    )
     batch = Batch(model, 2, 1, soil=soil_model)
     start = time.perf_counter()
     for action in command_targets(target):
@@ -214,7 +226,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--rover", default="compact-four")
     parser.add_argument("--drive-s", type=float, default=20.0)
+    parser.add_argument("--soil-backend", choices=("scalar", "native"), default="scalar")
     args = parser.parse_args()
+    global SOIL_BACKEND
+    SOIL_BACKEND = args.soil_backend
     bundle = load_bundle(FIXTURE)
     p = _parameters(bundle, args.rover)
     soil = SoilSpec()

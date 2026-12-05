@@ -202,6 +202,37 @@ This is a ground-clearance failure on the heading-only controller's line, not th
 
 The 20 Hz `Batch` path runs an open-loop wheel-rate schedule with no heading controller, on 2 worlds. With the firm preset on 4.0.1, it stays finite, crosses the seam, and keeps the worlds bit-identical. It ends at east 3.29 m for compact-four (terminal speed 0.006 m/s) and 2.85 m for survey-six (0.016 m/s).
 
+## Threaded CPU batches: the native backend (opt-in)
+
+The default `SoilModel` is pure Python and holds the GIL for about 55 µs per 2.5 ms step (mostly contact gathering, not the force law), so a threaded `Batch` with soil does not scale. `backend="native"` runs the same arithmetic in C (`src/rille/_soil_native.c`), together with `mj_step`, in one ctypes call per window. ctypes releases the GIL for that call.
+
+```python
+soil = SoilModel(model, spec, radius=0.17, width=0.105, backend="native")
+batch = Batch(model, 64, 8, soil=soil)  # unchanged Batch API
+```
+
+The scripts take `--soil-backend native` (`soil_slope_sweep.py`, `soil_calibration_curves.py`), and `run(..., soil_backend="native")` uses it as well. The C file is compiled on first use against the installed MuJoCo headers and cached under `RILLE_CACHE_DIR`, by default `%LOCALAPPDATA%\rille\cache` or `~/.cache/rille`. This takes about 5 s. It needs MSVC Build Tools on Windows, found the way setuptools finds them, or a C compiler elsewhere. If none is found, it raises `rille.soil_native.NativeSoilUnavailable`. `"scalar"` stays the default and the reference. `apply()` on a duck-typed data view (the MJWarp check) still uses the Python path.
+
+**Parity: bit-identical, not just close.** The C code transcribes `SoilModel.apply` and `_ScalarSoil` term by term, in Python's evaluation order. It uses Python's `min`/`max` tie rules and `math.hypot`'s algorithm (CPython `vector_norm`, transcribed). It calls the same C runtime `exp`/`pow`/`sqrt` as CPython's `math`, and it is compiled with no FMA contraction (`/fp:precise` on x64 MSVC, `-ffp-contract=off` elsewhere). On MuJoCo 4.0.1 (Windows, MSVC 14.52) the following all match the scalar path exactly (max abs difference 0):
+
+- the force law on 15 000 random inputs,
+- `hypot` on 40 000,
+- `last` diagnostics and states over 1200 single-world steps,
+- a 200-window fixture `Batch` rollout (compact-four, firm, 4 worlds, `command_targets`, 2 threads; [`native-scaling.json`](../benchmarks/soil/native-scaling.json)),
+- every non-timing number in `slope-sweep-mujoco401.json` and `lunar-firm-curves.json` when rerun with `--soil-backend native`.
+
+`tests/test_soil_native.py` checks the force law, the single-world steps and a threaded `Batch` (about 2 s). Other compilers and platforms were not tested. Treat bit parity there as something to re-check, not a guarantee.
+
+**Throughput** ([`benchmarks/soil/native-scaling.json`](../benchmarks/soil/native-scaling.json), `scripts/soil_native_scaling.py`). Setup: MuJoCo 4.0.1 CPU, compact-four on the fixture, firm preset, 64 worlds, best of 3 × 200 windows from a staged checkpoint, on a 24-logical-CPU AMD laptop. Each figure is worlds × windows / wall. "8 processes" means 8 spawned processes, each running a 1-thread `Batch` of 8 worlds, with the aggregate taken over the slowest process.
+
+| Contact | 1 thread | 4 threads | 8 threads | 8 processes |
+| --- | ---: | ---: | ---: | ---: |
+| rigid | 610 | 2422 | 4383 | 5094 |
+| soil, scalar (default) | 368 | 371 | 359 | 2684 |
+| soil, native | 692 | 2359 | 4563 | 5062 |
+
+Native soil scales with threads like rigid contact does, and is about as fast. It is slightly faster on one thread because `condim=1` wheel contacts give the solver one constraint row instead of three. Scalar soil gains nothing from threads.
+
 ## MJWarp (GPU): `rille.soil_warp`
 
 `SoilWarp` runs the same force law on device for every world of an MJWarp batch. Launch `apply()` before each `mujoco_warp.step`:

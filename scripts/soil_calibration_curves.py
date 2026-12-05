@@ -83,7 +83,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--drive-s", type=float, default=20.0)
+    parser.add_argument("--soil-backend", choices=("scalar", "native"), default="scalar")
     args = parser.parse_args()
+    sweep.SOIL_BACKEND = args.soil_backend
     bundle = sweep.load_bundle(sweep.FIXTURE)
     receipt = {
         "schema": "rille.soil-calibration-curves/1.0",

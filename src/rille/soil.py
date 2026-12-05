@@ -360,11 +360,22 @@ class SoilModel:
     meaningful for single-threaded use.
     """
 
-    def __init__(self, model, spec: SoilSpec, *, radius: float, width: float):
+    def __init__(
+        self, model, spec: SoilSpec, *, radius: float, width: float, backend: str = "scalar"
+    ):
+        """``backend="native"`` runs the same arithmetic in C with the GIL released (opt-in).
+
+        The default ``"scalar"`` path is pure Python and is the reference. The native
+        backend (:mod:`rille.soil_native`) is bit-identical to it and lets a threaded
+        ``Batch`` scale, but needs a C compiler on first use.
+        """
         import mujoco as mj
 
         if not isinstance(spec, SoilSpec):
             raise TypeError("soil must be a SoilSpec")
+        if backend not in ("scalar", "native"):
+            raise ValueError('SoilModel backend must be "scalar" or "native"')
+        self.backend = backend
         self.mj = mj
         self.spec = spec
         self.radius = float(radius)
@@ -382,10 +393,20 @@ class SoilModel:
         weight = float(np.sum(model.body_mass)) * float(np.linalg.norm(model.opt.gravity))
         self.max_load_n = spec.max_load_factor * weight / len(geoms)
         self._last = None
+        self._native = None
+        self._native_valid = False
+        if backend == "native":
+            from .soil_native import NativeSoil
+
+            self._native = NativeSoil(self, model)
 
     @property
     def last(self):
         """Per-wheel diagnostics of the latest ``apply`` as numpy arrays, or None."""
+        if self._native is not None and self._last is None:
+            if not self._native_valid:
+                return None
+            return {key: self._native.last[:, k].copy() for k, key in enumerate(_DETAIL_KEYS)}
         if self._last is None:
             return None
         return {key: np.array(column) for key, column in zip(_DETAIL_KEYS, zip(*self._last))}
@@ -396,6 +417,11 @@ class SoilModel:
         Uses contacts, constraint forces, poses and ``cvel`` left by the previous
         ``mj_step`` (all evaluated at that step's start state).
         """
+        if self._native is not None and hasattr(data, "_address"):
+            self._last = None
+            self._native_valid = bool(self._native.apply(model, data))
+            return
+        self._native_valid = False
         xfrc = data.xfrc_applied
         xfrc[self.wheel_bodies] = 0.0
         self._last = None
@@ -488,6 +514,12 @@ class SoilModel:
 
     def step(self, model, data, nstep=1):
         """``mj_step`` with soil forces refreshed before every physics step."""
+        if self._native is not None:
+            # One ctypes call for all ``nstep`` steps; the GIL is released while it runs.
+            if nstep > 0:
+                self._last = None
+                self._native_valid = bool(self._native.step(model, data, nstep))
+            return
         for _ in range(nstep):
             self.apply(model, data)
             self.mj.mj_step(model, data)

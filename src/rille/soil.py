@@ -358,13 +358,32 @@ class SoilModel:
     The instance holds no per-world physics state, so one can serve a whole
     ``Batch``; ``last`` (diagnostics of the latest ``apply``) is only
     meaningful for single-threaded use.
+
+    ``load_sharing`` sets the normal load each wheel's soil law sees:
+
+    * ``"none"`` (default): the wheel's own MuJoCo contact load. A rigid,
+      suspension-less chassis on warped ground rocks onto three wheels; the soil
+      law then sees one wheel nearly unloaded and the others overloaded, which
+      raises slip well above the planar slip-slope curve (see ``docs/soil.md``).
+    * ``"mean"``: every wheel in contact sees the mean load of the wheels in
+      contact. This idealizes a load-equalizing suspension (rocker/bogie or
+      averaging pivot) for the soil forces only; MuJoCo's rigid-body contact,
+      the contact point and the normal direction are unchanged. It is a
+      modelling choice, not a correction of the rigid-chassis physics.
     """
 
-    def __init__(self, model, spec: SoilSpec, *, radius: float, width: float):
+    LOAD_SHARING = ("none", "mean")
+
+    def __init__(
+        self, model, spec: SoilSpec, *, radius: float, width: float, load_sharing: str = "none"
+    ):
         import mujoco as mj
 
         if not isinstance(spec, SoilSpec):
             raise TypeError("soil must be a SoilSpec")
+        if load_sharing not in self.LOAD_SHARING:
+            raise ValueError(f"load_sharing must be one of {self.LOAD_SHARING}")
+        self.load_sharing = load_sharing
         self.mj = mj
         self.spec = spec
         self.radius = float(radius)
@@ -436,6 +455,10 @@ class SoilModel:
             a[5] += signed * n[2]
         if not any(load):
             return
+        shared = None
+        if self.load_sharing == "mean":
+            touching = [value for value in load if value > 0.0]
+            shared = sum(touching) / len(touching)
         xmat = data.xmat
         xpos = data.xpos
         xipos = data.xipos
@@ -471,7 +494,8 @@ class SoilModel:
             # Single-step constraint spikes (wheel edge striking a heightfield cell) would
             # otherwise become a full-step explicit impulse; bound the load the soil sees,
             # and let only the tread (not a sidewall) share of the contact carry traction.
-            out = self.force_law(min(normal, self.max_load_n), omega_r, v_x, v_y)
+            soil_load = normal if shared is None else shared
+            out = self.force_law(min(soil_load, self.max_load_n), omega_r, v_x, v_y)
             f_long, f_lat = out[0] * rolling_share, out[1] * rolling_share
             gx = f_long * fx + f_lat * lx
             gy = f_long * fy + f_lat * ly

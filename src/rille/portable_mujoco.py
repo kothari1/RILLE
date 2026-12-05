@@ -280,11 +280,14 @@ def _surface_check(mj, model, data, bundle, terrain):
     }
 
 
-def run(bundle: Path | TerrainBundle, rover_id: str, *, soil=None) -> dict:
+def run(
+    bundle: Path | TerrainBundle, rover_id: str, *, soil=None, soil_load_sharing: str = "none"
+) -> dict:
     """Run one CPU settle, seam traversal and stop.
 
     Wheel contacts are rigid MuJoCo friction by default. Pass a
-    :class:`rille.soil.SoilSpec` to use the opt-in wheel-soil slip model instead.
+    :class:`rille.soil.SoilSpec` to use the opt-in wheel-soil slip model instead;
+    ``soil_load_sharing`` is passed to :class:`rille.soil.SoilModel`.
     """
     import mujoco as mj
 
@@ -302,7 +305,13 @@ def run(bundle: Path | TerrainBundle, rover_id: str, *, soil=None) -> dict:
     if soil is not None:
         from .soil import SoilModel
 
-        soil_model = SoilModel(model, soil, radius=p["wheel_radius_m"], width=p["wheel_width_m"])
+        soil_model = SoilModel(
+            model,
+            soil,
+            radius=p["wheel_radius_m"],
+            width=p["wheel_width_m"],
+            load_sharing=soil_load_sharing,
+        )
         slip_log = []
     terrain = model.geom("terrain").id
     chassis = model.geom("chassis").id
@@ -419,6 +428,7 @@ def run(bundle: Path | TerrainBundle, rover_id: str, *, soil=None) -> dict:
         receipt["soil"] = {
             "model": "rille.soil v1 (Janosi-Hanamoto traction, Bekker sinkage)",
             "spec": soil.as_dict(),
+            **({"load_sharing": soil_load_sharing} if soil_load_sharing != "none" else {}),
             "drive_mean_slip": float(slips.mean()),
             "drive_p95_abs_slip": float(np.percentile(np.abs(slips), 95)),
         }

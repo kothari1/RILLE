@@ -269,6 +269,10 @@ Each call launches two kernels and does no host synchronisation, so `apply()` ca
 - **Guards.** A per-wheel load cap (`max_load_factor`) and a tread-share weighting (no traction from a pure sidewall contact) prevent single-step contact spikes from becoming explicit launch impulses. These are numerical safeguards.
 - **Not validated against rover data.** The sweep checks monotonic slip, sign symmetry, timestep convergence, and steady-state force balance. It is not compared with measured LRV, MER, or test-bed slip curves for this rover. Quote the numbers as model outputs with the listed parameters.
 
+## Open issues
+
+- **survey-six fails `chassis_clear` on the sealed fixture under MuJoCo 4.0.1 with rigid contact.** It passes on 3.3.7. This is not soil-related and not yet diagnosed. compact-four is unaffected.
+
 ## Sources
 
 - M. G. Bekker, *Introduction to Terrain-Vehicle Systems*, University of Michigan Press, 1969.
